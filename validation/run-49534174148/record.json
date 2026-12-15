@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "observed_date": "2026-12-15",
+  "source_commit": "ceeaecea29c62a930522ed0dd44329b3a9e24b0e",
+  "run_url": "https://github.com/ingijy/reproducibility-portfolio/actions/runs/49534174148",
+  "provenance": "AI-assisted code and automated GitHub Actions execution; not a personal manual run by Anatole",
+  "jobs": [
+    {
+      "platform": "ubuntu-24.04",
+      "python": "3.12",
+      "job_id": 152505990600,
+      "conclusion": "success",
+      "tests": 11,
+      "tests_outcome": "OK",
+      "retrieval_exit": 0,
+      "analysis_exit": 0,
+      "log_excerpt": "ubuntu-24.04.log"
+    },
+    {
+      "platform": "windows-2022",
+      "python": "3.12",
+      "job_id": 152505990975,
+      "conclusion": "success",
+      "tests": 11,
+      "tests_outcome": "OK",
+      "retrieval_exit": 0,
+      "analysis_exit": 0,
+      "log_excerpt": "windows-2022.log"
+    }
+  ],
+  "artifact_archives": [
+    {
+      "id": 16877921658,
+      "name": "pbt-evidence-ubuntu-24.04",
+      "size_in_bytes": 1126287,
+      "digest": "sha256:0e89dd5928ce5a0f83829006e7dff010f667d28b7771ab7b2adb065ace71293d",
+      "expires_at": "2027-03-15T11:55:22Z"
+    },
+    {
+      "id": 16876301984,
+      "name": "pbt-evidence-windows-2022",
+      "size_in_bytes": 1126316,
+      "digest": "sha256:427cfb7060b8ad22632c250f9fff28c38dbd1ae0163ec9fa2d5e5fd76bb3e118",
+      "expires_at": "2027-03-15T11:55:22Z"
+    }
+  ],
+  "log_scope": "Verbatim text excerpts from the official job-log API, from the retrieve-stage exit through the final analysis scope line; setup and artifact-upload chatter omitted."
+}

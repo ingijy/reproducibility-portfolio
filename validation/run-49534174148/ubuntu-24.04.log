@@ -1,0 +1,40 @@
+2026-12-15T11:55:28.2434867Z === retrieve: exit 0 ===
+2026-12-15T11:55:28.6753900Z test_duplicate_records_namespace_and_row_order (test_analysis.AggregationChecks.test_duplicate_records_namespace_and_row_order) ... ok
+2026-12-15T11:55:28.6757142Z test_missing_values_are_reported_but_invalid_values_fail (test_analysis.AggregationChecks.test_missing_values_are_reported_but_invalid_values_fail) ... ok
+2026-12-15T11:55:28.6760363Z test_project_weighting_and_undefined_fraction (test_analysis.AggregationChecks.test_project_weighting_and_undefined_fraction) ... ok
+2026-12-15T11:55:28.6763389Z test_schema_and_empty_conditional_denominator_fail (test_analysis.AggregationChecks.test_schema_and_empty_conditional_denominator_fail) ... ok
+2026-12-15T11:55:28.6766404Z test_zero_based_threshold_and_last_input_boundaries (test_analysis.AggregationChecks.test_zero_based_threshold_and_last_input_boundaries) ... ok
+2026-12-15T11:55:28.6769465Z test_changed_input_is_refused_before_output_creation (test_analysis.FileContractChecks.test_changed_input_is_refused_before_output_creation) ... ok
+2026-12-15T11:55:28.6772798Z test_existing_output_is_preserved (test_analysis.FileContractChecks.test_existing_output_is_preserved) ... ok
+2026-12-15T11:55:28.6775320Z VERIFIED data/param_sweep_times_df.csv 4004007 bytes SHA256=466d767afe98e0addfcfd1c63f9273d624ddc6fbdb08fb6215080ba98ad8cea4
+2026-12-15T11:55:28.6777857Z VERIFIED sources/figures.ipynb 1258210 bytes SHA256=fd5d9e290967a23d88e5efe1a97d175604f5d0126ae3a4a5e835bb2c57b1705b
+2026-12-15T11:55:28.6780826Z VERIFIED sources/pyproject.toml 596 bytes SHA256=be63f6a24b1e033d25a9d9936419da54456fc3851f9d8e29004af12d688f1f7f
+2026-12-15T11:55:28.6783204Z VERIFIED sources/README.md 6809 bytes SHA256=b1ef3348dcfafd3189b9ef0fdfbe0c4612cc03bce2d1f6dbe12b8f9eb25a09e4
+2026-12-15T11:55:28.6785579Z VERIFIED sources/LICENSE.txt 18657 bytes SHA256=9ba9550ad48438d0836ddab3da480b3b69ffa0aac7b7878b5a0039e7ab429411
+2026-12-15T11:55:28.6787489Z All five pinned source files verified; computation can proceed offline.
+2026-12-15T11:55:28.6788740Z === tests: exit 0 ===
+2026-12-15T11:55:28.9784621Z test_pinned_dataset_end_to_end_and_manifest (test_analysis.FileContractChecks.test_pinned_dataset_end_to_end_and_manifest) ... ok
+2026-12-15T11:55:28.9789016Z test_conflicting_existing_source_is_preserved (test_fetch_inputs.RetrievalChecks.test_conflicting_existing_source_is_preserved) ... ok
+2026-12-15T11:55:28.9793633Z test_corrupt_download_produces_no_source_file (test_fetch_inputs.RetrievalChecks.test_corrupt_download_produces_no_source_file) ... ok
+2026-12-15T11:55:28.9798017Z test_matching_cached_sources_are_reusable_offline (test_fetch_inputs.RetrievalChecks.test_matching_cached_sources_are_reusable_offline) ... ok
+2026-12-15T11:55:28.9800486Z 
+2026-12-15T11:55:28.9801126Z ----------------------------------------------------------------------
+2026-12-15T11:55:28.9802590Z Ran 11 tests in 0.277s
+2026-12-15T11:55:28.9803173Z 
+2026-12-15T11:55:28.9803529Z OK
+2026-12-15T11:55:28.9804389Z === analyze: exit 0 ===
+2026-12-15T11:55:28.9806005Z Input verified: 466d767afe98e0addfcfd1c63f9273d624ddc6fbdb08fb6215080ba98ad8cea4
+2026-12-15T11:55:28.9808151Z Rows: 37247; distinct discovered mutations: 337
+2026-12-15T11:55:28.9809760Z Input bound | found / denominator | percent | paper rounded | agrees
+2026-12-15T11:55:28.9811728Z           1 | 185 / 337 | 54.89614 |            55 | True
+2026-12-15T11:55:28.9813063Z          20 | 257 / 337 | 76.26113 |            76 | True
+2026-12-15T11:55:28.9814440Z         100 | 291 / 337 | 86.35015 |            86 | True
+2026-12-15T11:55:28.9815803Z         350 | 322 / 337 | 95.54896 |            96 | True
+2026-12-15T11:55:28.9817396Z Projects: 37 observed; 26 with a defined conditional fraction
+2026-12-15T11:55:28.9818897Z 20-input pooled fraction: 76.26112760%
+2026-12-15T11:55:28.9820199Z 20-input equal-project mean: 89.97299523%
+2026-12-15T11:55:28.9821870Z Leave-one-project-out range: 73.42192691% .. 88.11188811%
+2026-12-15T11:55:28.9823441Z Threshold-set and project-weight checks: PASS
+2026-12-15T11:55:28.9825930Z New output directory: /home/runner/work/reproducibility-portfolio/reproducibility-portfolio/ci-output/analysis
+2026-12-15T11:55:28.9828630Z Operator label (self-reported): GitHub Actions automated check
+2026-12-15T11:55:28.9831037Z Scope: saved-data reanalysis, not full reproduction or personal competence certification.

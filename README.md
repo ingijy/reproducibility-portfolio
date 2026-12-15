@@ -11,6 +11,7 @@ Implementation, analysis, and documentation use substantial AI assistance. AI-ex
 - [Python property-based testing study](studies/python-pbt/README.md): exact inputs, commands, and a bounded public-data reanalysis.
 - [Reviewer-style report](studies/python-pbt/REPORT.md): claim, method, results, interpretation, and limitations.
 - [Evidence register](EVIDENCE.md): upstream decisions and recorded validation.
+- [Recorded Windows and Linux validation](VALIDATION.md): 11 tests passed on each OS, with preserved log excerpts.
 - [Public verification runs](https://github.com/ingijy/reproducibility-portfolio/actions/workflows/reproduce.yml): fresh Windows and Linux checks, logs, and downloadable evidence bundles. A platform is verified only when its corresponding job succeeds.
 
 ## Upstream contributions
