@@ -1,0 +1,8 @@
+__pycache__/
+*.py[cod]
+.venv/
+ci-output/
+studies/python-pbt/runs/
+studies/python-pbt/data/
+studies/python-pbt/sources/
+studies/python-pbt/SOURCE_MANIFEST.json
