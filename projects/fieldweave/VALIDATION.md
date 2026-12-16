@@ -114,3 +114,14 @@ Local assistant-executed checks:
 - Regression added for an empty pairwise crosswalk with valid headers.
 
 The GitHub PR adds this regression and awaits CI. No existing non-empty behavior is intentionally changed.
+
+
+GitHub Actions for FieldWeave v0.4.1 PR head `30e5f7ec0e1dc6fcaf5d4e8d26880469c96553f5` passed all jobs:
+- Standalone audit tests and pinned Harmony reproduction.
+- Actual CRAN Harmony R 0.3.3 runtime characterization.
+- FieldWeave package regression suite including the empty pairwise crosswalk case.
+- Package CLI comparison smoke test.
+- Existing portfolio Python 3.12 checks on Ubuntu and Windows.
+
+Workflow: https://github.com/ingijy/reproducibility-portfolio/actions/runs/49763864632
+Portfolio cross-platform run: https://github.com/ingijy/reproducibility-portfolio/actions/runs/49763864654
