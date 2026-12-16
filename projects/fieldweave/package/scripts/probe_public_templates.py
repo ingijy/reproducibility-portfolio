@@ -76,7 +76,7 @@ def inspect_xlsx(path: Path) -> dict:
 
 
 def inspect_pdf(path: Path) -> dict:
-    import fitz
+    import pymupdf as fitz
     document = fitz.open(path)
     pages = []
     for index, page in enumerate(document):
