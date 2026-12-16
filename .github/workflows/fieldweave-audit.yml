@@ -45,7 +45,7 @@ jobs:
           use-public-rspm: true
       - name: Install exact CRAN harmonydata 0.3.3
         run: |
-          options(repos = c(CRAN = "https://cloud.r-project.org"))
+          options(repos = c(CRAN = Sys.getenv("RSPM")))
           install.packages(c("httr", "uuid", "base64enc", "jsonlite", "assertthat", "purrr"))
           install.packages("https://cran.r-project.org/src/contrib/harmonydata_0.3.3.tar.gz",
                            repos = NULL, type = "source", dependencies = FALSE)
