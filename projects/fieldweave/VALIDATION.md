@@ -58,3 +58,25 @@ The 24-pair semantic candidate benchmark is manually constructed and in-sample. 
 ## Reproduction caution
 
 All test results were executed by the assistant or GitHub Actions, not as the user's personal manual reproductions.
+
+
+## Harmony R 0.3.3 threshold source audit
+
+Inspected CRAN package metadata:
+- Package version: `harmonydata 0.3.3`
+- Publication date in DESCRIPTION: 2026-12-12
+- DESCRIPTION blob SHA: `9ae0b95d278b5d4d0cffd6b418e85a78bc2e4db8`
+- R implementation blob SHA: `6aad52c46c3cb2d1a30fbaa917c353f9e3038cc6`
+
+The R Rd documentation states the threshold applies to the absolute match value, but the inspected source compares the raw signed score with `>`. The Python implementation uses absolute values and `>=`. A source-level truth table and three pytest regressions cover negative similarity and the exact-threshold boundary. This is not an R runtime test.
+
+## Latest verification after R threshold addition
+
+PR head at code verification: `769127a9856f7f0751f4b2c58f3044edf47bf5c3`
+- FieldWeave CI: SUCCESS — https://github.com/ingijy/reproducibility-portfolio/actions/runs/49758353881
+  - 13 pytest tests passed.
+  - Python one-to-one reproduction, equal-score tie case, exhaustive enumeration, and R threshold truth-table script completed successfully.
+- Existing portfolio CI: SUCCESS — https://github.com/ingijy/reproducibility-portfolio/actions/runs/49758353809
+  - Ubuntu and Windows verification jobs both passed.
+
+These are CI and source-mirror results. The R package was not executed because R is unavailable. Maintainer review is still needed before treating either candidate issue as an upstream-confirmed defect.
