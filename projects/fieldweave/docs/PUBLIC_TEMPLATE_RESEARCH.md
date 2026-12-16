@@ -47,8 +47,10 @@ Regression tests use the published PM-8 and PM-12 definitions. They assert that 
 
 ## Current limitations and research gaps
 
-1. The CDC test currently uses source-derived text supplied to the comparison engine. It does not yet prove the PDF extractor can reliably recover PM-8 and PM-12 from the original multi-page guidance document.
-2. The live public-template probe in scripts/probe_public_templates.py downloads the EPA Excel template and CDC blank PPMR PDF in CI, records SHA-256 hashes and workbook/PDF structure, and runs the actual extractors. Its first CI result is pending.
+1. The CDC semantic regression currently uses source-derived text supplied to the comparison engine. It does not yet prove the PDF extractor can reliably recover PM-8 and PM-12 from the original multi-page guidance document.
+2. The first live EPA probe downloaded the official FY24-25 workbook (733,623 bytes; SHA-256 94c41d7198f90632ee2c09f813ae44f1485f8cac4ae2c60d96dac1928b67619c), but the generic table parser extracted zero fields. This exposed a real format gap: EPA uses label-first cells and 80 interlinked worksheets, not a conventional header row.
+3. A dedicated read-only adapter now recognizes the EPA workbook's Aggregate Results sheet and first Facility tab, retaining cell locators and extracting measure labels. The regression test models this structure. The next live CI probe will verify the adapter against the actual downloaded workbook.
+4. The original CDC-hosted blank PPMR PDF endpoint returned HTTP 403 from GitHub Actions. The probe now uses the official CDC PS23-0011 performance-measure guidance PDF hosted through Reginfo, which includes the authoritative definitions used by the semantic benchmark.
 3. The generic Field model does not yet represent numerator, denominator, universe/population, disaggregation, data source, responsible party, target, or subset constraints as first-class typed fields.
 4. The subset invariant PM-9 <= PM-8 is documented but not yet implemented as a reusable cross-row validation rule.
 5. The CDC guidance includes sensitive demographic categories. The probe downloads blank forms only; no client-level data is collected or processed.
