@@ -25,9 +25,10 @@ def test_many_to_many_mode_allows_reuse():
 
 def test_duplicate_self_missing_and_invalid_score_are_reported():
     issues = module.audit([
-        {"question1_id": "A", "question2_id": "A", "match_score": "nan"},
+        {"question1_id": "A", "question2_id": "B", "match_score": "nan"},
         {"question1_id": "B", "question2_id": "A", "match_score": "1.2"},
-        {"question1_id": "", "question2_id": "C"},
+        {"question1_id": "C", "question2_id": "C"},
+        {"question1_id": "", "question2_id": "D"},
     ])
     codes = {x["code"] for x in issues}
     assert {"self_pair", "duplicate_pair", "invalid_score", "missing_endpoint"} <= codes
