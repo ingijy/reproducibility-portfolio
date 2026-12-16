@@ -1,6 +1,6 @@
 # FieldWeave
 
-**Status:** experimental local prototype, v0.6.0. This is an AI-assisted engineering effort. The complete installable Python package source (v0.5.0) is preserved in [`package/`](package/), with its own README, pyproject, tests, examples, and CLI. The standalone audit utility below remains available for quick one-file use.
+**Status:** experimental local prototype, v0.6.0. This is an AI-assisted engineering effort. The complete installable Python package source (v0.6.0) is preserved in [`package/`](package/), with its own README, pyproject, tests, examples, and CLI. The standalone audit utility below remains available for quick one-file use.
 
 FieldWeave explores evidence-linked quality assurance for reporting-form crosswalks. It is not a validated semantic-equivalence engine, grant-management platform, or compliance decision-maker.
 
@@ -8,7 +8,13 @@ FieldWeave explores evidence-linked quality assurance for reporting-form crosswa
 
 Generic questionnaire matching is already served by [Harmony](https://github.com/harmonydata/harmony). FieldWeave should not compete as another generic matcher. The more defensible hypothesis is a local quality-assurance layer that checks exported mappings for structural constraints and preserves provenance for human review.
 
-## Full local package\n\nInstall and use the full product from [`package/README.md`](package/README.md). It supports CSV/XLSX/PDF/DOCX extraction, evidence-linked lexical candidate comparison, HTML/CSV/JSON output, and explicit crosswalk cardinality audits.\n\n## Standalone crosswalk audit utility
+## Full local package
+
+Install and use the full product from [`package/README.md`](package/README.md). Version 0.6.0 supports CSV/XLSX/PDF/DOCX extraction, evidence-linked lexical candidate comparison, HTML/CSV/JSON output, explicit crosswalk cardinality audits, and source-cited numeric subset checks.
+
+The new `audit-values` command uses Decimal arithmetic to compare observations only when period, group key, and unit align. Missing counterpart observations are warnings, not zeros. The CDC PM-9 ≤ PM-8 example includes both a valid dataset and a deliberate violation; see [the validation record](VALIDATION.md) and [the subset-rule documentation](package/docs/SUBSET_CONSTRAINTS.md).
+
+## Standalone crosswalk audit utility
 
 The file `audit_crosswalk.py` is standard-library-only and can be run directly:
 
