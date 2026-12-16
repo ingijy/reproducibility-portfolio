@@ -16,13 +16,13 @@ The file `audit_crosswalk.py` is standard-library-only and can be run directly:
 python audit_crosswalk.py crosswalk.csv --out audit-output
 ```
 
-Required CSV columns: `question1_id`, `question2_id`. Optional column: `match_score`.
+Required CSV columns: `question1_id`, `question2_id`. Optional columns: `match_score`, `question1_instrument_id`, `question2_instrument_id`.
 
 It checks missing endpoints, self-pairs, duplicate unordered pairs, endpoint reuse under the selected cardinality policy, and non-finite or out-of-range scores. Choose `--policy global-one-to-one`, `--policy per-instrument-pair` (requires instrument ID columns), or `--policy many-to-many`. The utility never modifies or repairs the source CSV. A non-zero exit code indicates at least one error-severity finding. Run regression tests with `pytest -q` from this directory.
 
 ## Harmony one-to-one investigation
 
-See [COMPETITIVE_AUDIT.md](COMPETITIVE_AUDIT.md), [VALIDATION.md](VALIDATION.md), the [reproduction script](scripts/reproduce_harmony_one_to_one.py), the [finite enumeration](scripts/exhaustive_harmony_one_to_one.py), and the [recorded enumeration results](benchmarks/harmony_one_to_one_exhaustive.json).
+See [COMPETITIVE_AUDIT.md](COMPETITIVE_AUDIT.md), [multi-instrument policy research](docs/MULTI_INSTRUMENT_POLICY_RESEARCH.md), [VALIDATION.md](VALIDATION.md), the [reproduction script](scripts/reproduce_harmony_one_to_one.py), the [finite enumeration](scripts/exhaustive_harmony_one_to_one.py), and the [recorded enumeration results](benchmarks/harmony_one_to_one_exhaustive.json).
 
 The finding is an isolated reproduction of selection bookkeeping at a pinned upstream commit. It does not execute Harmony's full package, parser, embedding model, or API. The proposed patch has not been submitted or approved upstream. Confirm the intended semantics with maintainers before considering submission.
 
