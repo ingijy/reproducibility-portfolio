@@ -90,7 +90,7 @@ def inspect_pdf(path: Path) -> dict:
 def main() -> None:
     manifest = {
         "retrieved_at_utc": datetime.now(timezone.utc).isoformat(),
-        "scope": "blank official public templates only; no completed reports or personal data",
+        "scope": "official blank EPA reporting workbook and public CDC indicator guidance; no completed reports or personal data",
         "sources": [],
     }
     for source in SOURCES:
