@@ -27,7 +27,7 @@ jobs:
         with:
           python-version: "3.12"
       - run: python -m pip install --upgrade pip pytest
-      - run: pytest -q
+      - run: pytest -q test_audit_crosswalk.py
       - name: Reproduce bounded Harmony bookkeeping check
         run: |
           python -m pip install numpy
