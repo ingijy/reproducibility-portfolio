@@ -215,10 +215,10 @@ def load_fields(path: str | Path) -> list[Field]:
     elif suffix == ".pdf":
         import fitz
         doc = fitz.open(path)
-        full_text = "\\n".join(page.get_text("text") for page in doc)
+        full_text = "\n".join(page.get_text("text") for page in doc)
         assessment_stage, respondent, age_group = _document_metadata(full_text)
-        question_prefix = re.compile(r"^(?:\\d+(?:\\.\\d+)*[.)]?|[A-Z]\\d+[a-z]?[.)]?|[A-Z][.)]|[a-z][.)])\\s+")
-        measure_prefix = re.compile(r"^(PM-\\d+[A-Za-z]?[.)]?\\s+)", re.I)
+        question_prefix = re.compile(r"^(?:\d+(?:\.\d+)*[.)]?|[A-Z]\d+[a-z]?[.)]?|[A-Z][.)]|[a-z][.)])\s+")
+        measure_prefix = re.compile(r"^(PM-\d+[A-Za-z]?[.)]?\s+)", re.I)
         for page_no, page in enumerate(doc, 1):
             lines = [x.strip() for x in page.get_text("text").splitlines() if x.strip()]
             page_text = " ".join(lines)
