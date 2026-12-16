@@ -1,11 +1,12 @@
 {
   "retrieved_at_utc": "2026-12-16T10:08:33.366369+00:00",
-  "workflow_run": "https://github.com/ingijy/reproducibility-portfolio/actions/runs/49772432971",
+  "workflow_run": "https://github.com/ingijy/reproducibility-portfolio/actions/runs/49772793619",
   "package_version": "0.5.0",
   "package_tests_passed": 30,
   "wheel": {
     "filename": "fieldweave-0.5.0-py3-none-any.whl",
-    "sha256": "ed5ba9d666cfa8a84d177e55eda7166e5c6ecc21b57f099435b533377f3961a7",
+    "sha256": "5832bfb91cc4aeb877a68211c0a2d61c97f715c48a782ea2a08a6baef40683f8",
+    "bytes": 14939,
     "installed_in_ci": true
   },
   "scope": "Downloaded two official public documents only; no filled grant reports or personal data.",
