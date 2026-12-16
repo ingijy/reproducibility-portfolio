@@ -2,7 +2,7 @@
 
 [![Public-data checks](https://github.com/ingijy/reproducibility-portfolio/actions/workflows/reproduce.yml/badge.svg)](https://github.com/ingijy/reproducibility-portfolio/actions/workflows/reproduce.yml)
 
-Public work by **Anatole Zhou**, a second-year undergraduate at **Zhejiang University of Science and Technology (ZUST)**, covering software testing, HAR replay, and research reproducibility.
+Public work by **Anatole Zhou** on software testing, HAR replay, and research reproducibility.
 
 Implementation, analysis, and documentation use substantial AI assistance. AI-executed checks are identified explicitly and are not presented as Anatole's personal manual reproductions.
 
