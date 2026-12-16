@@ -165,3 +165,21 @@ Validated live extraction:
 The source-hash and extraction manifest summary is preserved at [public_template_probe_2026-12-16.json](package/benchmarks/public_template_probe_2026-12-16.json). The workflow artifact retains the downloaded source snapshots for 90 days.
 
 This establishes that the extractor can recover these selected real indicator definitions and counting distinctions from the live public PDF and workbook. It does not establish full-document extraction accuracy, expert agreement, or user value.
+
+
+## FieldWeave v0.5.0 release candidate: full verification
+
+Latest GitHub Actions run: https://github.com/ingijy/reproducibility-portfolio/actions/runs/49772432971
+
+All jobs passed:
+- Package regression suite: 30 passed.
+- Distributable wheel build: `fieldweave-0.5.0-py3-none-any.whl`.
+- Built wheel installed successfully; runtime version assertion returned 0.5.0.
+- Real CLI comparison smoke test passed.
+- Live EPA/CDC public document probe passed, including PM-8, PM-12 mixed-context, PM-12 event component, and PM-12 unique-person component assertions.
+- Standalone crosswalk audit and Harmony bookkeeping reproduction passed.
+- Actual CRAN Harmony R 0.3.3 runtime characterization passed.
+
+Wheel SHA-256: `ed5ba9d666cfa8a84d177e55eda7166e5c6ecc21b57f099435b533377f3961a7`.
+
+The wheel is also preserved as a GitHub Actions artifact named `fieldweave-v0.5.0-wheel` for this workflow run.
