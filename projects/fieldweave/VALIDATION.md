@@ -1,26 +1,36 @@
 # Validation record
 
 Date: 2026-12-16
-Prototype version: 0.3.0
-Execution: assistant-run in an isolated working directory
+Prototype version: 0.3.x
+Execution: assistant-run; local runs and GitHub Actions are distinguished below.
 
-## Local checks
+## Crosswalk audit policies
+
+The standalone standard-library CLI supports three explicit policies:
+- `global-one-to-one`: endpoint can occur in at most one pair overall.
+- `per-instrument-pair`: endpoint can occur once per counterpart instrument; instrument ID columns are mandatory.
+- `many-to-many`: endpoint reuse is allowed.
+
+Regression tests cover global endpoint reuse, intentional many-to-many reuse, pairwise reuse across different instrument pairs, duplicate pair detection, self-pairs, missing endpoints, invalid scores, and refusal to silently weaken pairwise mode when instrument IDs are absent.
+
+## Recorded checks
 
 | Check | Result |
 |---|---|
-| `pytest -q` | 18 passed |
-| `python scripts/reproduce_harmony_one_to_one.py` | Expected endpoint reuse reproduced; global-set control unique |
-| `python scripts/exhaustive_harmony_one_to_one.py` | 4/6 and 440/720 violations under isolated current logic; zero in global-set control |
-| `python scripts/evaluate_synthetic.py` | Legacy lexical precision 0.188 / recall 0.375; v0.2 candidate retrieval precision 0.381 / recall 1.000 |
-| `pip wheel . --no-deps --no-build-isolation` | Wheel built successfully |
+| Earlier FieldWeave prototype suite | 18 passed (v0.3.0 local record) |
+| Standalone audit utility initial suite | 3 passed (earlier commit) |
+| Updated policy-specific suite | Pending GitHub Actions for current PR head |
+| Harmony isolated reproduction | Expected endpoint reuse reproduced; global-set control unique |
+| Exhaustive strict-weight enumeration | 4/6 (3 nodes), 440/720 (4 nodes) violations under inspected role-specific logic; zero under global-set control |
+| Wheel build | Earlier v0.3.0 build succeeded using pip wheel |
 
-The 24-pair semantic benchmark is manually constructed and in-sample. It is useful for regression testing but does not establish general field-matching accuracy. Its reported 100% recall is limited to the eight intended positive examples in that fixture; precision is only 38.1%.
+The 24-pair semantic benchmark is manually constructed and in-sample. It is useful for regression testing but does not establish general field-matching accuracy.
 
 The exhaustive Harmony check covers all strict edge-weight orderings for complete undirected graphs of 3 and 4 nodes. It does not cover tied weights, arbitrary sparse graphs, the complete Harmony runtime, or real-world occurrence rates.
 
-## Earlier failed build command
+## Environment limitation
 
-`python -m build --wheel --no-isolation` failed because the environment's `build` package was not executable as the PyPA build frontend. This was an environment/tooling issue, not a package source failure. The equivalent wheel build using `pip wheel . --no-deps --no-build-isolation` succeeded.
+A direct `git clone` attempt from this execution environment failed because outbound DNS/network access to github.com was unavailable. Source inspection therefore used the connected GitHub repository tool. The full Harmony package and its upstream tests were not executed in this environment.
 
 ## Product claims not established
 
@@ -32,15 +42,4 @@ The exhaustive Harmony check covers all strict edge-weight orderings for complet
 
 ## Reproduction caution
 
-All test results above were executed by the assistant in the recorded environment. They must not be represented as the user's personal manual execution or independent external validation.
-
-
-## GitHub-hosted verification
-
-Pull request: https://github.com/ingijy/reproducibility-portfolio/pull/1
-
-At the recorded PR head, both relevant GitHub Actions workflows completed successfully:
-- FieldWeave crosswalk audit: https://github.com/ingijy/reproducibility-portfolio/actions/runs/49755337328
-- Existing reproducibility portfolio verification: https://github.com/ingijy/reproducibility-portfolio/actions/runs/49755337155 (Ubuntu and Windows jobs completed successfully).
-
-The FieldWeave workflow ran on GitHub-hosted Ubuntu with Python 3.12, installed pytest and NumPy, ran the standalone audit tests, and ran the isolated reproduction and exhaustive enumeration. The existing portfolio workflow independently completed its Ubuntu and Windows verification. These are CI results for the PR revision, not external user acceptance.
+All test results were executed by the assistant or GitHub Actions, not as the user's personal manual reproductions.
