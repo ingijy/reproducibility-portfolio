@@ -33,3 +33,4 @@ jobs:
           python -m pip install numpy
           python scripts/reproduce_harmony_one_to_one.py
           python scripts/exhaustive_harmony_one_to_one.py
+          python scripts/reproduce_harmony_r_threshold.py
