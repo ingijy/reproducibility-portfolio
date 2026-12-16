@@ -31,6 +31,11 @@ def audit(rows: list[dict[str, str]], policy: str) -> list[dict]:
             raise ValueError("per-instrument-pair policy requires columns: " + ", ".join(sorted(missing)))
 
     issues: list[dict] = []
+    any_instrument_identity = any(
+        (row.get("question1_instrument_id") or "").strip()
+        or (row.get("question2_instrument_id") or "").strip()
+        for row in rows
+    )
     used: dict[tuple, list[int]] = defaultdict(list)
     seen: dict[tuple[tuple, tuple], int] = {}
     for line, row in enumerate(rows, 2):
@@ -45,6 +50,9 @@ def audit(rows: list[dict[str, str]], policy: str) -> list[dict]:
         if bool(ia) != bool(ib):
             issues.append({"row": line, "severity": "error", "code": "incomplete_instrument_identity",
                            "pair": pair, "details": "Provide both instrument IDs or neither; partial identity is ambiguous."})
+        elif any_instrument_identity and (not ia or not ib):
+            issues.append({"row": line, "severity": "error", "code": "inconsistent_instrument_identity_scope",
+                           "pair": pair, "details": "Instrument IDs are present elsewhere in this file; this row must also identify both instruments."})
         endpoint_a = (ia or "", a)
         endpoint_b = (ib or "", b)
         if endpoint_a == endpoint_b:
