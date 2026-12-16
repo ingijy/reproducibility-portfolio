@@ -29,12 +29,12 @@ The R runtime characterization job passed. This confirms the installed CRAN 0.3.
 
 ## Python and R CI
 
-At PR code-verification head `2fea13d5bc36e730963b7e5847e9327b2553e00b`:
-- Python crosswalk audit job passed.
-- Actual Harmony R 0.3.3 runtime job passed.
+At PR code-verification head `e291476040a12fdda9ad2c0b34efb8dd144ce2f1`:
+- Python crosswalk audit job passed: 18 pytest tests, reproduction, equal-score tie case, and finite enumeration.
+- Actual Harmony R 0.3.3 runtime job passed, including the explicit installed-package version assertion.
 - Earlier portfolio verification passed on Python 3.12 Ubuntu and Windows.
 
-The current audit code has since gained additional CLI and identity-scope regression tests; a fresh CI run is required for the latest head.
+Run: https://github.com/ingijy/reproducibility-portfolio/actions/runs/49761025577
 
 ## Bounded Python Harmony reproduction
 
