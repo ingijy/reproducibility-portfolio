@@ -268,9 +268,9 @@ def test_pdf_pm_codes_skip_table_of_contents_and_keep_guidance_context(tmp_path)
     path = tmp_path / "cdc-guidance.pdf"
     document = fitz.open()
     toc = document.new_page()
-    toc.insert_text((72, 72), "Table of Contents\\nPM-8. Number of persons provided services .... 8")
+    toc.insert_text((72, 72), "Table of Contents\nPM-8. Number of persons provided services .... 8")
     detail = document.new_page()
-    detail.insert_text((72, 72), "PM-8. Number of persons provided sexual health services\\nGuidance\\nCount UNIQUE people who received any sexual health service in the reporting period.")
+    detail.insert_text((72, 72), "PM-8. Number of persons provided sexual health services\nGuidance\nCount UNIQUE people who received any sexual health service in the reporting period.")
     document.save(path)
     document.close()
     from fieldweave.core import load_fields
