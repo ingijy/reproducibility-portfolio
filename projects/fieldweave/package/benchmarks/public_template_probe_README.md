@@ -6,7 +6,7 @@ Run from this directory:
 python scripts/probe_public_templates.py
 ```
 
-The script downloads the current blank EPA FY24-25 P2 grant reporting workbook and the CDC PPMR Attachment A blank performance-measures PDF. It records source URL, HTTP status, content type, last-modified header, byte size, SHA-256, workbook sheet structure or PDF text previews, and FieldWeave extraction output in public-template-probe/manifest.json.
+The script downloads the current blank EPA FY24-25 P2 grant reporting workbook and the CDC PS23-0011 Performance Measures Guidance v2.0 PDF. It records source URL, HTTP status, content type, last-modified header, byte size, SHA-256, workbook sheet structure or PDF text previews, and FieldWeave extraction output in public-template-probe/manifest.json.
 
 Only blank official forms are downloaded. No filled reports, grantee records, personal data, or API credentials are used.
 
