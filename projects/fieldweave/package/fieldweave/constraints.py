@@ -108,6 +108,17 @@ def audit_subset_constraints(
             for key, obs in indexed.items() if key[0] == superset_metric
         }
 
+        if not subset_rows and not superset_rows:
+            issues.append({
+                "row": None, "severity": "error", "code": "rule_metrics_not_observed",
+                "metric_id": subset_metric, "period": "", "group_key": "",
+                "details": (
+                    f"Neither {subset_metric} nor {superset_metric} has a valid observation; "
+                    "the subset rule could not be evaluated."
+                ),
+            })
+            continue
+
         for (period, group), subset_obs in subset_rows.items():
             superset_obs = superset_rows.get((period, group))
             if superset_obs is None:
