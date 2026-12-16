@@ -1,7 +1,7 @@
 # Validation record
 
 Date: 2026-12-16
-Prototype version: 0.3.x
+Current package version: 0.6.0 (historical sections retain their original version labels).
 Execution: assistant-run; local runs and GitHub Actions are distinguished below.
 
 ## Crosswalk audit policies

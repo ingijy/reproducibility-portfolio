@@ -19,6 +19,7 @@ Implementation, experiments, and documentation use substantial AI assistance. Th
 | [HAR six-job workflow](https://github.com/ingijy/har-replay-check/actions/runs/49291519901) | Six successful jobs at the recorded revision. This is historical evidence, not a claim about every future commit. |
 | [Historical Node 24 job](https://github.com/ingijy/har-replay-check/actions/runs/49287730000/job/151646759562) | 50 tests passed in that job. Test cases are not an independent statistical sample. |
 | [Python PBT workflow](https://github.com/ingijy/reproducibility-portfolio/actions/workflows/reproduce.yml) | The latest displayed run records source retrieval, digest verification, targeted tests, full saved-data analysis, and an evidence archive on each configured OS. Judge actual job conclusions, not just the presence of a workflow file. |
+| [FieldWeave v0.6.0 validation](https://github.com/ingijy/reproducibility-portfolio/actions/runs/49774293473) | 40 package tests; wheel build and install with version assertion; valid and deliberately invalid CDC subset examples; live EPA/CDC extraction probe; standalone audit and Harmony checks. This is assistant-orchestrated CI evidence, not expert review or a user-run test. |
 
 ## Public-data analysis
 

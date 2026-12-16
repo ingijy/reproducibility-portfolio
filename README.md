@@ -38,11 +38,11 @@ New portfolio code and documentation use the [MIT license](LICENSE). Downloaded 
 
 ## Engineering creation: FieldWeave
 
-An AI-assisted, local-first prototype for evidence-linked reporting-form crosswalk quality assurance. It deliberately does not claim validated semantic matching or product-market fit.
+An AI-assisted, local-first reporting QA prototype. The installable [v0.6.0 package](projects/fieldweave/package/README.md) adds source-cited numeric subset checks using Decimal arithmetic, alongside evidence-linked extraction and explicit crosswalk audits. It does not claim validated semantic matching or product-market fit.
 
 - [Project overview and reproduction](projects/fieldweave/README.md)
 - [Competitive source audit and Harmony one-to-one finding](projects/fieldweave/COMPETITIVE_AUDIT.md)
-- [Validation record and limitations](projects/fieldweave/VALIDATION.md)
+- [Validation record and limitations](projects/fieldweave/VALIDATION.md) — includes the 40-test v0.6.0 CI run and wheel digest.
 - [Exhaustive finite-check result](projects/fieldweave/benchmarks/harmony_one_to_one_exhaustive.json)
 - [Reproduction scripts](projects/fieldweave/scripts/)
 
