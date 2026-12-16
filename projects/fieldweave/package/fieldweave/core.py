@@ -75,18 +75,18 @@ def _counting_basis(label: str, context: str, options: str, explicit: str = "") 
         return _norm(explicit)
     text = f"{label} {context} {options}".lower()
     unique_patterns = (
-        r"\\bunique\\s+(?:people|persons|individuals|clients|patients)\\b",
-        r"\\bdistinct\\s+(?:people|persons|individuals|clients|patients)\\b",
-        r"\\bcount each (?:person|individual|client|patient) once\\b",
-        r"\\bonce per (?:person|individual|client|patient)\\b",
-        r"\\beach (?:person|individual|client|patient) (?:is )?counted once\\b",
+        r"\bunique\\s+(?:people|persons|individuals|clients|patients)\\b",
+        r"\bdistinct\\s+(?:people|persons|individuals|clients|patients)\\b",
+        r"\bcount each (?:person|individual|client|patient) once\\b",
+        r"\bonce per (?:person|individual|client|patient)\\b",
+        r"\beach (?:person|individual|client|patient) (?:is )?counted once\\b",
     )
     event_patterns = (
-        r"\\bcount (?:the )?(?:person|individual|client|patient) each time\\b",
-        r"\\beach time (?:they|a person|the person) (?:are )?(?:tested|screened|seen|served)\\b",
-        r"\\bmultiple (?:tests|visits|encounters|services)\\b.{0,100}\\bsame (?:person|individual|client|patient)\\b",
-        r"\\bnumber of (?:tests|visits|encounters|sessions)\\b",
-        r"\\bper (?:test|visit|encounter|session)\\b",
+        r"\bcount (?:the )?(?:person|individual|client|patient) each time\\b",
+        r"\beach time (?:they|a person|the person) (?:are )?(?:tested|screened|seen|served)\\b",
+        r"\bmultiple (?:tests|visits|encounters|services)\\b.{0,100}\\bsame (?:person|individual|client|patient)\\b",
+        r"\bnumber of (?:tests|visits|encounters|sessions)\\b",
+        r"\bper (?:test|visit|encounter|session)\\b",
     )
     if any(re.search(pattern, text) for pattern in unique_patterns):
         return "unique_people"
