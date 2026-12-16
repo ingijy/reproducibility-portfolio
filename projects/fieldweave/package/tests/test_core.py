@@ -78,7 +78,7 @@ def test_docx_import_paragraph_and_table(tmp_path):
 
 
 def test_pdf_import_page_locator_and_alphanumeric_ids(tmp_path):
-    import fitz
+    import pymupdf as fitz
     path = tmp_path / "template.pdf"
     document = fitz.open()
     page = document.new_page()
@@ -232,6 +232,7 @@ def test_epa_p2_label_first_multi_sheet_workbook_extraction(tmp_path):
     aggregate["D12"] = "One-time Cost to Implement ($)"
     aggregate["E12"] = "Annual Savings from P2 Action ($)"
     aggregate["F12"] = "Hazardous Material Input (lbs)"
+    aggregate["G12"] = "Water Pollution (lbs) Select header for help"
     facility = workbook.create_sheet("Facility 1")
     facility["A26"] = "Recommended P2 Actions"
     facility["B26"] = "One-time Cost to Implement ($)"
@@ -242,6 +243,8 @@ def test_epa_p2_label_first_multi_sheet_workbook_extraction(tmp_path):
     labels = {field.label for field in fields}
     assert "Number of business facilities provided technical assistance." in labels
     assert "Hazardous Material Input (lbs)" in labels
+    assert "Water Pollution (lbs)" in labels
+    assert not any("Select header for help" in field.label for field in fields)
     assert any(field.locator == "Aggregate Results!C29" for field in fields)
     assert any(field.unit == "pounds" for field in fields)
     assert not any(field.label in {
@@ -258,3 +261,21 @@ def test_environmental_reporting_units_are_preserved():
     assert _metadata("Hazardous Material Input (lbs)", "", "")[0] == "pounds"
     assert _metadata("Water Use (gallons)", "", "")[0] == "gallons"
     assert _metadata("MTCO2e Emissions (metric tons)", "", "")[0] == "tons_co2e"
+
+
+def test_pdf_pm_codes_skip_table_of_contents_and_keep_guidance_context(tmp_path):
+    import pymupdf as fitz
+    path = tmp_path / "cdc-guidance.pdf"
+    document = fitz.open()
+    toc = document.new_page()
+    toc.insert_text((72, 72), "Table of Contents\\nPM-8. Number of persons provided services .... 8")
+    detail = document.new_page()
+    detail.insert_text((72, 72), "PM-8. Number of persons provided sexual health services\\nGuidance\\nCount UNIQUE people who received any sexual health service in the reporting period.")
+    document.save(path)
+    document.close()
+    from fieldweave.core import load_fields
+    fields = load_fields(path)
+    pm8 = [field for field in fields if field.label.startswith("PM-8.")]
+    assert len(pm8) == 1
+    assert pm8[0].locator == "page 2, PM-8"
+    assert pm8[0].counting_basis == "unique_people"
