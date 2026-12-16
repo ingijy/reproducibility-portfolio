@@ -298,46 +298,61 @@ def _similarity(a: Field, b: Field) -> float:
     return round(score, 4)
 
 
+def _comparison_record(a: Field, b: Field) -> dict:
+    score = _similarity(a, b)
+    conflicts = []
+    if a.unit and b.unit and a.unit != b.unit:
+        conflicts.append(f"unit differs: {a.unit} vs {b.unit}")
+    if a.period and b.period and a.period != b.period:
+        conflicts.append(f"period differs: {a.period} vs {b.period}")
+    conflicts.extend(_semantic_conflicts(a, b))
+    if a.counting_basis and b.counting_basis and a.counting_basis != b.counting_basis:
+        conflicts.append(f"counting basis differs: {a.counting_basis} vs {b.counting_basis}")
+    for dimension, left_value, right_value in (
+        ("assessment stage", a.assessment_stage, b.assessment_stage),
+        ("respondent", a.respondent, b.respondent),
+        ("age group", a.age_group, b.age_group),
+    ):
+        if left_value and right_value and _norm(left_value) != _norm(right_value):
+            conflicts.append(f"{dimension} differs: {left_value} vs {right_value}")
+    if conflicts:
+        decision = "review_conflict"
+    elif score >= 0.72:
+        decision = "likely_overlap_review_required"
+    else:
+        decision = "possible_overlap_review_required"
+    return {
+        "left_key": a.key, "left_label": a.label, "left_locator": a.locator,
+        "right_key": b.key, "right_label": b.label, "right_locator": b.locator,
+        "lexical_score": score, "unit_left": a.unit, "unit_right": b.unit,
+        "period_left": a.period, "period_right": b.period,
+        "assessment_stage_left": a.assessment_stage, "assessment_stage_right": b.assessment_stage,
+        "respondent_left": a.respondent, "respondent_right": b.respondent,
+        "age_group_left": a.age_group, "age_group_right": b.age_group,
+        "counting_basis_left": a.counting_basis, "counting_basis_right": b.counting_basis,
+        "conflicts": conflicts, "suggestion": decision, "automatic_merge": False,
+    }
+
+
+def review_pairs(pairs: Iterable[tuple[Field, Field]]) -> list[dict]:
+    """Audit explicitly supplied candidate pairs, regardless of lexical similarity.
+
+    Use this when another tool, a person, or an existing crosswalk has already
+    proposed a mapping. It checks semantic metadata conflicts without inventing
+    a candidate-retrieval threshold.
+    """
+    results = [_comparison_record(left, right) for left, right in pairs]
+    return sorted(results, key=lambda x: (-x["lexical_score"], x["left_key"], x["right_key"]))
+
+
 def compare(left: Iterable[Field], right: Iterable[Field], threshold: float = 0.30) -> list[dict]:
-    matches = []
+    """Retrieve lexical candidates, then review each candidate for known conflicts."""
+    candidates = []
     for a in left:
         for b in right:
-            score = _similarity(a, b)
-            if score < threshold:
-                continue
-            conflicts = []
-            if a.unit and b.unit and a.unit != b.unit:
-                conflicts.append(f"unit differs: {a.unit} vs {b.unit}")
-            if a.period and b.period and a.period != b.period:
-                conflicts.append(f"period differs: {a.period} vs {b.period}")
-            conflicts.extend(_semantic_conflicts(a, b))
-            if a.counting_basis and b.counting_basis and a.counting_basis != b.counting_basis:
-                conflicts.append(f"counting basis differs: {a.counting_basis} vs {b.counting_basis}")
-            for dimension, left_value, right_value in (
-                ("assessment stage", a.assessment_stage, b.assessment_stage),
-                ("respondent", a.respondent, b.respondent),
-                ("age group", a.age_group, b.age_group),
-            ):
-                if left_value and right_value and _norm(left_value) != _norm(right_value):
-                    conflicts.append(f"{dimension} differs: {left_value} vs {right_value}")
-            if conflicts:
-                decision = "review_conflict"
-            elif score >= 0.72:
-                decision = "likely_overlap_review_required"
-            else:
-                decision = "possible_overlap_review_required"
-            matches.append({
-                "left_key": a.key, "left_label": a.label, "left_locator": a.locator,
-                "right_key": b.key, "right_label": b.label, "right_locator": b.locator,
-                "lexical_score": score, "unit_left": a.unit, "unit_right": b.unit,
-                "period_left": a.period, "period_right": b.period,
-                "assessment_stage_left": a.assessment_stage, "assessment_stage_right": b.assessment_stage,
-                "respondent_left": a.respondent, "respondent_right": b.respondent,
-                "age_group_left": a.age_group, "age_group_right": b.age_group,
-                "counting_basis_left": a.counting_basis, "counting_basis_right": b.counting_basis,
-                "conflicts": conflicts, "suggestion": decision, "automatic_merge": False,
-            })
-    return sorted(matches, key=lambda x: (-x["lexical_score"], x["left_key"], x["right_key"]))
+            if _similarity(a, b) >= threshold:
+                candidates.append((a, b))
+    return review_pairs(candidates)
 
 
 def write_outputs(left: list[Field], right: list[Field], matches: list[dict], outdir: str | Path) -> None:
