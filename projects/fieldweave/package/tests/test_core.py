@@ -199,3 +199,35 @@ def test_counting_basis_can_be_explicit_in_csv(tmp_path):
     )
     fields = load_fields(source)
     assert [field.counting_basis for field in fields] == ["unique_people", "events"]
+
+
+def test_epa_p2_label_first_multi_sheet_workbook_extraction(tmp_path):
+    from openpyxl import Workbook
+    from fieldweave.core import load_fields
+    path = tmp_path / "epa-shaped.xlsx"
+    workbook = Workbook()
+    aggregate = workbook.active
+    aggregate.title = "Aggregate Results"
+    aggregate["C29"] = "Number of business facilities provided technical assistance."
+    aggregate["C31"] = "Percentage of business facilities provided technical assistance that the grantee follows up with."
+    aggregate["D12"] = "One-time Cost to Implement ($)"
+    aggregate["F12"] = "Hazardous Material Input (lbs)"
+    facility = workbook.create_sheet("Facility 1")
+    facility["A26"] = "Recommended P2 Actions"
+    facility["B26"] = "One-time Cost to Implement ($)"
+    facility["F26"] = "Hazardous Material Input (lbs)"
+    workbook.create_sheet("Facility 2")
+    workbook.save(path)
+    fields = load_fields(path)
+    labels = {field.label for field in fields}
+    assert "Number of business facilities provided technical assistance." in labels
+    assert "Hazardous Material Input (lbs)" in labels
+    assert any(field.locator == "Aggregate Results!C29" for field in fields)
+    assert any(field.unit == "pounds" for field in fields)
+
+
+def test_environmental_reporting_units_are_preserved():
+    from fieldweave.core import _metadata
+    assert _metadata("Hazardous Material Input (lbs)", "", "")[0] == "pounds"
+    assert _metadata("Water Use (gallons)", "", "")[0] == "gallons"
+    assert _metadata("MTCO2e Emissions (metric tons)", "", "")[0] == "tons_co2e"
