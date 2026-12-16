@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.0
+
+- Add source-cited numeric subset constraints for aligned reporting observations.
+- Use Decimal comparisons, unit checks, duplicate detection, and missing-counterpart warnings.
+- Add CDC PM-9 <= PM-8 examples and CLI.
+
 ## 0.5.0
 
 - Add source-grounded counting-basis semantics, including mixed-context indicators.
