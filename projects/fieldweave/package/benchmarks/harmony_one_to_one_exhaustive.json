@@ -1,0 +1,20 @@
+{
+  "scope": "isolated reproduction of pinned Harmony crosswalk bookkeeping; not full package execution",
+  "source_commit": "7a621e1cfec0e7e08044a2301466ae22388da7f5",
+  "results": [
+    {
+      "nodes": 3,
+      "distinct_edge_weight_orderings": 6,
+      "current_logic_endpoint_reuse_cases": 4,
+      "current_logic_violation_rate": 0.6666666666666666,
+      "global_set_endpoint_reuse_cases": 0
+    },
+    {
+      "nodes": 4,
+      "distinct_edge_weight_orderings": 720,
+      "current_logic_endpoint_reuse_cases": 440,
+      "current_logic_violation_rate": 0.6111111111111112,
+      "global_set_endpoint_reuse_cases": 0
+    }
+  ]
+}

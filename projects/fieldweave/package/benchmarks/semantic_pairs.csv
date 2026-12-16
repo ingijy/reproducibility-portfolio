@@ -1,0 +1,25 @@
+case_id,label,left,right,expected_overlap
+P01,positive,Number of people served,Count of individuals receiving services,1
+P02,positive,Participants completing the program,Program completers,1
+P03,positive,Total referrals made,Number of referrals provided,1
+P04,positive,Average wait time in days,Mean number of days clients wait,1
+P05,positive,Percentage of clients employed,Share of participants who obtained employment,1
+P06,positive,Number of training sessions delivered,Total workshops conducted,1
+P07,positive,Unique households assisted,Distinct families receiving assistance,1
+P08,positive,Cases resolved within 30 days,Share of cases closed within 30 days,1
+N01,negative,Number of clients referred,Number of clients served,0
+N02,negative,People enrolled in program,People completing program,0
+N03,negative,Total visits,Unique visitors,0
+N04,negative,Average income,Total income,0
+N05,negative,Percentage employed,Number employed,0
+N06,negative,Number of incidents,Number of incident reports,0
+N07,negative,Children served,Adults served,0
+N08,negative,New clients this quarter,Cumulative clients to date,0
+N09,negative,Number of referrals received,Number of referrals made,0
+N10,negative,Cases opened,Cases closed,0
+N11,negative,Training hours delivered,Training sessions delivered,0
+N12,negative,Average wait time,Maximum wait time,0
+N13,negative,Total households assisted,Unique households assisted,0
+N14,negative,Percentage of eligible applicants approved,Number of eligible applicants,0
+N15,negative,Staff trained,Staff training sessions,0
+N16,negative,Food parcels distributed,People receiving food assistance,0

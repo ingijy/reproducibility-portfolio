@@ -1,0 +1,5 @@
+question,description,options
+Unique clients receiving services,Count each individual once if they received a service during the reporting quarter,
+Total service sessions delivered,Count all completed sessions during the reporting quarter,
+Program completion rate,Share of enrolled participants who completed the program,Percent
+Number of people served annually,Count of unique people receiving services during the full year,

@@ -1,6 +1,6 @@
 # FieldWeave
 
-**Status:** experimental local prototype, v0.3.0. This is an AI-assisted engineering effort. The local prototype contains more functionality than the source snapshot in this portfolio directory; the standalone structural audit utility below is independently runnable.
+**Status:** experimental local prototype, v0.4.0. This is an AI-assisted engineering effort. The complete installable Python package source is preserved in [`package/`](package/), with its own README, pyproject, tests, examples, and CLI. The standalone audit utility below remains available for quick one-file use.
 
 FieldWeave explores evidence-linked quality assurance for reporting-form crosswalks. It is not a validated semantic-equivalence engine, grant-management platform, or compliance decision-maker.
 
@@ -8,7 +8,7 @@ FieldWeave explores evidence-linked quality assurance for reporting-form crosswa
 
 Generic questionnaire matching is already served by [Harmony](https://github.com/harmonydata/harmony). FieldWeave should not compete as another generic matcher. The more defensible hypothesis is a local quality-assurance layer that checks exported mappings for structural constraints and preserves provenance for human review.
 
-## Standalone crosswalk audit utility
+## Full local package\n\nInstall and use the full product from [`package/README.md`](package/README.md). It supports CSV/XLSX/PDF/DOCX extraction, evidence-linked lexical candidate comparison, HTML/CSV/JSON output, and explicit crosswalk cardinality audits.\n\n## Standalone crosswalk audit utility
 
 The file `audit_crosswalk.py` is standard-library-only and can be run directly:
 

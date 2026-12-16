@@ -1,0 +1,5 @@
+left_key,left_label,left_locator,right_key,right_label,right_locator,lexical_score,unit_left,unit_right,period_left,period_right,conflicts,suggestion,automatic_merge
+funder_a.csv:row 2,Number of people served,row 2,funder_b.csv:row 5,Number of people served annually,row 5,0.4904,people,people,quarterly,annual,period differs: quarterly vs annual,review_conflict,False
+funder_a.csv:row 4,Percentage of participants completing the program,row 4,funder_b.csv:row 4,Program completion rate,row 4,0.4896,percent,percent,,,,possible_overlap_review_required,False
+funder_a.csv:row 3,Number of service visits,row 3,funder_b.csv:row 3,Total service sessions delivered,row 3,0.4688,count,count,quarterly,quarterly,,possible_overlap_review_required,False
+funder_a.csv:row 2,Number of people served,row 2,funder_b.csv:row 2,Unique clients receiving services,row 2,0.3388,people,people,quarterly,quarterly,,possible_overlap_review_required,False

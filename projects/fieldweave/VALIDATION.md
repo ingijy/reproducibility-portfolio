@@ -65,3 +65,39 @@ All test results were executed by the assistant or GitHub Actions, not as the us
 A targeted search of open and closed `harmonydata/harmony_r` issues found no matching report about the absolute-value threshold behavior. An issue submission was attempted after runtime confirmation, but the connected GitHub integration returned HTTP 403 (`Resource not accessible by integration`). No upstream issue was created. The ready-to-submit report is preserved in [UPSTREAM_REPORT_DRAFT.md](docs/UPSTREAM_REPORT_DRAFT.md).
 
 The integration has read access to the upstream repository but lacks issue-creation permission. No attempt was made to bypass this access boundary.
+
+
+## FieldWeave package v0.4.0
+
+The full installable package is now preserved in `package/` rather than only in a local archive.
+
+Local assistant-executed validation in the current container:
+- `pytest -q`: 28 passed.
+- `python -m compileall -q fieldweave scripts`: passed.
+- `python -m pip wheel . --no-deps --no-build-isolation`: built `fieldweave-0.4.0-py3-none-any.whl`.
+- `python -m fieldweave.cli compare examples/funder_a.csv examples/funder_b.csv`: extracted 3 and 4 fields and produced 5 candidate pairs.
+- `python -m fieldweave.cli audit-crosswalk benchmarks/harmony_one_to_one_repro.csv --policy global-one-to-one`: detected one endpoint-reuse error, wrote JSON/CSV reports, and returned exit code 1 as designed.
+
+The package CLI now requires an explicit mapping policy and returns non-zero for error-severity audit findings. The GitHub Actions workflow has a new package regression job; its remote result is pending.
+
+
+## Complete FieldWeave v0.4.0 package publication
+
+The full package source now lives in `package/`, including its installable `pyproject.toml`, core extraction/comparison engine, policy-aware audit module, CLI, tests, sample forms, and scripts.
+
+Local assistant-executed validation:
+- `pytest -q`: 28 passed.
+- `python -m compileall -q fieldweave scripts`: passed.
+- Built `fieldweave-0.4.0-py3-none-any.whl` (13,501 bytes).
+- Compare CLI extracted 3 and 4 fields and produced 5 candidate pairs.
+- Audit CLI detected the synthetic endpoint reuse, wrote JSON/CSV, and returned exit code 1 as designed.
+
+GitHub Actions verification at package PR head `f6055f1bf9e1bca3721d08e4271ce656d2495456`:
+- Standalone audit tests and pinned Harmony reproduction: passed.
+- Actual Harmony R 0.3.3 runtime characterization: passed.
+- FieldWeave v0.4.0 package install and regression suite: passed (23 tests).
+- Package compare CLI smoke test: passed.
+- Existing reproducibility portfolio CI: Windows and Ubuntu jobs passed.
+
+Workflow run: https://github.com/ingijy/reproducibility-portfolio/actions/runs/49762963475
+Portfolio cross-platform run: https://github.com/ingijy/reproducibility-portfolio/actions/runs/49762963539
