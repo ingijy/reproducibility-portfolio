@@ -6,7 +6,7 @@ on:
       - "projects/fieldweave/r-tests/**"
       - ".github/workflows/fieldweave-r-runtime.yml"
   push:
-    branches: [main]
+    branches: ["**"]
     paths:
       - "projects/fieldweave/r-tests/**"
       - ".github/workflows/fieldweave-r-runtime.yml"
