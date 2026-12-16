@@ -199,3 +199,31 @@ def test_duplicate_optional_csv_headers_are_also_rejected(tmp_path):
     rules_path.write_text(json.dumps({"rules": RULES}), encoding="utf-8")
     with pytest.raises(ValueError, match="duplicate column names.*'notes'"):
         audit_observations_csv(source, rules_path, tmp_path / "out")
+
+
+def test_csv_rows_with_extra_fields_are_rejected(tmp_path):
+    import pytest
+    source = tmp_path / "observations.csv"
+    source.write_text(
+        "metric_id,period,group_key,value,unit\\nPM-8,2026-Q1,all,100,people,unexpected\\n",
+        encoding="utf-8",
+    )
+    rules_path = tmp_path / "rules.json"
+    rules_path.write_text(json.dumps({"rules": RULES}), encoding="utf-8")
+    with pytest.raises(ValueError, match="row 2 contains 1 extra field"):
+        audit_observations_csv(source, rules_path, tmp_path / "out")
+
+
+def test_csv_rows_with_missing_fields_are_rejected_instead_of_defaulting_group(tmp_path):
+    import pytest
+    source = tmp_path / "observations.csv"
+    # group_key is the final column here. A truncated row must not be silently
+    # interpreted as the aggregate "all" group by the API's blank-group rule.
+    source.write_text(
+        "metric_id,period,value,unit,group_key\\nPM-8,2026-Q1,100,people\\n",
+        encoding="utf-8",
+    )
+    rules_path = tmp_path / "rules.json"
+    rules_path.write_text(json.dumps({"rules": RULES}), encoding="utf-8")
+    with pytest.raises(ValueError, match="row 2 has fewer fields"):
+        audit_observations_csv(source, rules_path, tmp_path / "out")
