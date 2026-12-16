@@ -11,7 +11,7 @@ REQUIRED_COLUMNS = ("question1_id", "question2_id")
 POLICIES = ("global-one-to-one", "per-instrument-pair", "many-to-many")
 
 
-def audit_crosswalk(rows: Iterable[dict], policy: str) -> list[dict]:
+def audit_crosswalk(rows: Iterable[dict], policy: str, columns: Iterable[str] | None = None) -> list[dict]:
     """Audit crosswalk structure under an explicit cardinality policy.
 
     global-one-to-one: each instrument-scoped variable may occur in one pair overall.
@@ -25,8 +25,9 @@ def audit_crosswalk(rows: Iterable[dict], policy: str) -> list[dict]:
         raise ValueError(f"Unknown policy {policy!r}; choose one of {POLICIES}")
 
     rows = list(rows)
+    available_columns = set(columns) if columns is not None else (set(rows[0]) if rows else set())
     if policy == "per-instrument-pair":
-        missing = {"question1_instrument_id", "question2_instrument_id"} - (set(rows[0]) if rows else set())
+        missing = {"question1_instrument_id", "question2_instrument_id"} - available_columns
         if missing:
             raise ValueError("per-instrument-pair policy requires columns: " + ", ".join(sorted(missing)))
 
@@ -105,12 +106,13 @@ def audit_csv(input_path: str | Path, output_dir: str | Path, policy: str) -> li
     source = Path(input_path)
     with source.open(newline="", encoding="utf-8-sig") as handle:
         reader = csv.DictReader(handle)
-        missing = [name for name in REQUIRED_COLUMNS if name not in (reader.fieldnames or [])]
+        fieldnames = reader.fieldnames or []
+        missing = [name for name in REQUIRED_COLUMNS if name not in fieldnames]
         if missing:
             raise ValueError(f"Crosswalk CSV is missing required column(s): {', '.join(missing)}")
         rows = list(reader)
 
-    issues = audit_crosswalk(rows, policy=policy)
+    issues = audit_crosswalk(rows, policy=policy, columns=fieldnames)
     out = Path(output_dir)
     out.mkdir(parents=True, exist_ok=True)
     payload = {"input": source.name, "rows": len(rows), "policy": policy,
