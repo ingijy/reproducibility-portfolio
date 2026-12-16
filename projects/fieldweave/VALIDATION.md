@@ -113,7 +113,7 @@ Local assistant-executed checks:
 - Built `fieldweave-0.4.1-py3-none-any.whl`.
 - Regression added for an empty pairwise crosswalk with valid headers.
 
-The GitHub PR adds this regression and awaits CI. No existing non-empty behavior is intentionally changed.
+The GitHub Actions rerun passed the new regression and all other jobs. The package suite passed 24 tests in CI; the local suite passed 29 tests. No existing non-empty behavior is intentionally changed.
 
 
 GitHub Actions for FieldWeave v0.4.1 PR head `30e5f7ec0e1dc6fcaf5d4e8d26880469c96553f5` passed all jobs:
