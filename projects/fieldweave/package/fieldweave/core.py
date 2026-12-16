@@ -98,9 +98,13 @@ def _counting_basis(label: str, context: str, options: str, explicit: str = "") 
         r"\bnumber of (?:tests|visits|encounters|sessions)\b",
         r"\bper (?:test|visit|encounter|session)\b",
     )
-    if any(re.search(pattern, text) for pattern in unique_patterns):
+    has_unique = any(re.search(pattern, text) for pattern in unique_patterns)
+    has_events = any(re.search(pattern, text) for pattern in event_patterns)
+    if has_unique and has_events:
+        return "mixed_context"
+    if has_unique:
         return "unique_people"
-    if any(re.search(pattern, text) for pattern in event_patterns):
+    if has_events:
         return "events"
     return ""
 
@@ -211,18 +215,56 @@ def load_fields(path: str | Path) -> list[Field]:
     elif suffix == ".pdf":
         import fitz
         doc = fitz.open(path)
-        full_text = "\n".join(page.get_text("text") for page in doc)
+        full_text = "\\n".join(page.get_text("text") for page in doc)
         assessment_stage, respondent, age_group = _document_metadata(full_text)
-        question_prefix = re.compile(r"^(?:\d+(?:\.\d+)*[.)]?|[A-Z]\d+[a-z]?[.)]?|[A-Z][.)]|[a-z][.)])\s+")
+        question_prefix = re.compile(r"^(?:\\d+(?:\\.\\d+)*[.)]?|[A-Z]\\d+[a-z]?[.)]?|[A-Z][.)]|[a-z][.)])\\s+")
+        measure_prefix = re.compile(r"^(PM-\\d+[A-Za-z]?[.)]?\\s+)", re.I)
         for page_no, page in enumerate(doc, 1):
             lines = [x.strip() for x in page.get_text("text").splitlines() if x.strip()]
+            page_text = " ".join(lines)
             for i, line in enumerate(lines):
+                measure_match = measure_prefix.match(line)
+                if measure_match:
+                    block = []
+                    for following in lines[i + 1:]:
+                        if measure_prefix.match(following) or following.strip().lower() == "measure":
+                            break
+                        block.append(following)
+                        if len(block) >= 60:
+                            break
+                    context = " ".join(block)
+                    item = _field(path, f"page {page_no}, {measure_match.group(1).strip().rstrip('.')}", line, context,
+                                  assessment_stage=assessment_stage, respondent=respondent, age_group=age_group)
+                    if item:
+                        fields.append(item)
+                    continue
                 if line.endswith(("?", ":")) or question_prefix.match(line):
                     context = " ".join(lines[max(0, i - 1):min(len(lines), i + 2)]).replace(line, "")
                     item = _field(path, f"page {page_no}, line {i + 1}", line, context,
                                   assessment_stage=assessment_stage, respondent=respondent, age_group=age_group)
                     if item:
                         fields.append(item)
+
+            # Some official guidance defines multiple counting units inside one
+            # measure. Preserve these component-level definitions separately.
+            if "PM-12" in page_text:
+                for i, line in enumerate(lines):
+                    normalized = _norm(line)
+                    if "stratfication by symptom status" in normalized or "stratification by symptom status" in normalized:
+                        block = " ".join(lines[i:min(len(lines), i + 8)])
+                        item = _field(path, f"page {page_no}, PM-12 symptom/anatomic-site component",
+                                      "PM-12 stratification by symptom status and anatomic site", block,
+                                      assessment_stage=assessment_stage, respondent=respondent, age_group=age_group)
+                        if item:
+                            fields.append(item)
+                    if "persons tested and diagnosed for stis and hiv" in normalized and "table b4b" in normalized:
+                        block = " ".join(lines[i:min(len(lines), i + 5)])
+                        item = _field(path, f"page {page_no}, PM-12 Table B4b component",
+                                      "PM-12 Table B4b unique persons tested and diagnosed", block,
+                                      assessment_stage=assessment_stage, respondent=respondent, age_group=age_group)
+                        if item:
+                            fields.append(item)
+
             try:
                 tables = page.find_tables().tables
             except Exception:
@@ -348,7 +390,10 @@ def _comparison_record(a: Field, b: Field) -> dict:
         conflicts.append(f"period differs: {a.period} vs {b.period}")
     conflicts.extend(_semantic_conflicts(a, b))
     if a.counting_basis and b.counting_basis and a.counting_basis != b.counting_basis:
-        conflicts.append(f"counting basis differs: {a.counting_basis} vs {b.counting_basis}")
+        if "mixed_context" in (a.counting_basis, b.counting_basis):
+            conflicts.append("counting basis is context-dependent within a source; review component-level definitions")
+        else:
+            conflicts.append(f"counting basis differs: {a.counting_basis} vs {b.counting_basis}")
     for dimension, left_value, right_value in (
         ("assessment stage", a.assessment_stage, b.assessment_stage),
         ("respondent", a.respondent, b.respondent),
