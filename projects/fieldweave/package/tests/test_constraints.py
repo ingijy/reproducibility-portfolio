@@ -90,6 +90,14 @@ def test_missing_counterpart_is_warning_not_assumed_zero():
     assert issues[0]["severity"] == "warning"
 
 
+def test_empty_rule_set_fails_closed():
+    import pytest
+    with pytest.raises(ValueError, match="At least one subset rule"):
+        audit_subset_constraints([], [], columns={
+            "metric_id", "period", "group_key", "value", "unit"
+        })
+
+
 def test_direct_api_rejects_non_object_rules():
     import pytest
     with pytest.raises(ValueError, match="Every rule"):
