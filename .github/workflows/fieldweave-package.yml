@@ -55,7 +55,9 @@ jobs:
           python -m pip uninstall -y fieldweave
           python -c "from pathlib import Path; import subprocess,sys; wheels=list(Path('dist').glob('*.whl')); assert len(wheels)==1, wheels; subprocess.check_call([sys.executable,'-m','pip','install',str(wheels[0])])"
 
-      - name: Smoke-test installed CLI and fail-closed exit status
+      - name: Smoke-test installed wheel outside the source checkout
+        working-directory: ${{ runner.temp }}
+        env:
+          PROJECT_DIR: ${{ github.workspace }}/projects/fieldweave/package
         run: |
-          python -m fieldweave.cli compare examples/funder_a.csv examples/funder_b.csv --out ci-output/compare
-          python -c "import subprocess,sys; base=[sys.executable,'-m','fieldweave.cli']; valid=subprocess.run(base+['audit-values','examples/cdc_observations_valid.csv','--rules','examples/cdc_subset_rules.json','--out','ci-output/valid']); assert valid.returncode==0, valid.returncode; invalid=subprocess.run(base+['audit-values','examples/cdc_observations_invalid.csv','--rules','examples/cdc_subset_rules.json','--out','ci-output/invalid']); assert invalid.returncode==1, invalid.returncode"
+          python -c "import os,subprocess,sys; from pathlib import Path; p=Path(os.environ['PROJECT_DIR']); import fieldweave; location=str(Path(fieldweave.__file__).resolve()).lower(); assert 'site-packages' in location, location; base=[sys.executable,'-m','fieldweave.cli']; subprocess.check_call(base+['compare',str(p/'examples/funder_a.csv'),str(p/'examples/funder_b.csv'),'--out','ci-output/compare']); valid=subprocess.run(base+['audit-values',str(p/'examples/cdc_observations_valid.csv'),'--rules',str(p/'examples/cdc_subset_rules.json'),'--out','ci-output/valid']); assert valid.returncode==0, valid.returncode; invalid=subprocess.run(base+['audit-values',str(p/'examples/cdc_observations_invalid.csv'),'--rules',str(p/'examples/cdc_subset_rules.json'),'--out','ci-output/invalid']); assert invalid.returncode==1, invalid.returncode"
