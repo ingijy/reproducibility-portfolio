@@ -90,6 +90,15 @@ def test_missing_counterpart_is_warning_not_assumed_zero():
     assert issues[0]["severity"] == "warning"
 
 
+def test_rule_with_no_observations_fails_closed():
+    issues = audit_subset_constraints([], RULES, columns={
+        "metric_id", "period", "group_key", "value", "unit"
+    })
+    assert len(issues) == 1
+    assert issues[0]["code"] == "rule_metrics_not_observed"
+    assert issues[0]["severity"] == "error"
+
+
 def test_cli_writes_audit_and_preserves_input(tmp_path):
     source = tmp_path / "observations.csv"
     original = "metric_id,period,group_key,value,unit\nPM-8,2026-Q1,all,100,people\nPM-9,2026-Q1,all,120,people\n"
