@@ -61,7 +61,7 @@ def test_duplicate_self_missing_and_invalid_score_are_reported():
         {"question1_id": "B", "question2_id": "A", "match_score": "1.2"},
         {"question1_id": "C", "question2_id": "C"},
         {"question1_id": "", "question2_id": "D"},
-    ])
+    ], policy="global-one-to-one")
     codes = {x["code"] for x in issues}
     assert {"self_pair", "duplicate_pair", "invalid_score", "missing_endpoint"} <= codes
 
