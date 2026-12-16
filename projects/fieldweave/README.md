@@ -1,6 +1,6 @@
 # FieldWeave
 
-**Status:** experimental local prototype, v0.4.1. This is an AI-assisted engineering effort. The complete installable Python package source (v0.4.1) is preserved in [`package/`](package/), with its own README, pyproject, tests, examples, and CLI. The standalone audit utility below remains available for quick one-file use.
+**Status:** experimental local prototype, v0.5.0. This is an AI-assisted engineering effort. The complete installable Python package source (v0.5.0) is preserved in [`package/`](package/), with its own README, pyproject, tests, examples, and CLI. The standalone audit utility below remains available for quick one-file use.
 
 FieldWeave explores evidence-linked quality assurance for reporting-form crosswalks. It is not a validated semantic-equivalence engine, grant-management platform, or compliance decision-maker.
 
