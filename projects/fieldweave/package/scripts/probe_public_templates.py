@@ -125,8 +125,10 @@ def main() -> None:
                 raise AssertionError(f"EPA P2 extraction validation failed: {record['validation']}")
         elif source["id"] == "cdc-ps23-0011-performance-measures-guidance":
             by_locator = {field.locator: field for field in extracted_fields}
-            pm8 = next((field for field in extracted_fields if field.label.startswith("PM-8.")), None)
-            pm12 = next((field for field in extracted_fields if field.label.startswith("PM-12.")), None)
+            pm8_candidates = [field for field in extracted_fields if field.label.startswith("PM-8.")]
+            pm12_candidates = [field for field in extracted_fields if field.label.startswith("PM-12.")]
+            pm8 = next((field for field in pm8_candidates if field.counting_basis), pm8_candidates[0] if pm8_candidates else None)
+            pm12 = next((field for field in pm12_candidates if field.counting_basis), pm12_candidates[0] if pm12_candidates else None)
             pm12_events = next((field for field in extracted_fields if "PM-12 symptom/anatomic-site component" in field.locator), None)
             pm12_unique = next((field for field in extracted_fields if "PM-12 Table B4b component" in field.locator), None)
             record["validation"] = {
@@ -134,9 +136,12 @@ def main() -> None:
                 "pm12_found": pm12 is not None,
                 "pm8_counting_basis": pm8.counting_basis if pm8 else None,
                 "pm12_counting_basis": pm12.counting_basis if pm12 else None,
+                "pm8_candidates": [{"locator": f.locator, "basis": f.counting_basis, "context": f.context[:250]} for f in pm8_candidates],
+                "pm12_candidates": [{"locator": f.locator, "basis": f.counting_basis, "context": f.context[:250]} for f in pm12_candidates],
                 "pm12_event_component": pm12_events.counting_basis if pm12_events else None,
                 "pm12_unique_component": pm12_unique.counting_basis if pm12_unique else None,
             }
+            print(json.dumps({"source_id": source["id"], "validation": record["validation"]}, ensure_ascii=False))
             if not pm8 or not pm12 or not pm12_events or not pm12_unique:
                 raise AssertionError(f"CDC indicator extraction incomplete: {record['validation']}")
             if pm8.counting_basis != "unique_people" or pm12.counting_basis != "mixed_context":
