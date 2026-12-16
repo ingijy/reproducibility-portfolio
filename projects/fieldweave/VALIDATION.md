@@ -33,3 +33,14 @@ The exhaustive Harmony check covers all strict edge-weight orderings for complet
 ## Reproduction caution
 
 All test results above were executed by the assistant in the recorded environment. They must not be represented as the user's personal manual execution or independent external validation.
+
+
+## GitHub-hosted verification
+
+Pull request: https://github.com/ingijy/reproducibility-portfolio/pull/1
+
+At the recorded PR head, both relevant GitHub Actions workflows completed successfully:
+- FieldWeave crosswalk audit: https://github.com/ingijy/reproducibility-portfolio/actions/runs/49755337328
+- Existing reproducibility portfolio verification: https://github.com/ingijy/reproducibility-portfolio/actions/runs/49755337155 (Ubuntu and Windows jobs completed successfully).
+
+The FieldWeave workflow ran on GitHub-hosted Ubuntu with Python 3.12, installed pytest and NumPy, ran the standalone audit tests, and ran the isolated reproduction and exhaustive enumeration. The existing portfolio workflow independently completed its Ubuntu and Windows verification. These are CI results for the PR revision, not external user acceptance.
