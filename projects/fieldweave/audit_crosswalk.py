@@ -42,8 +42,11 @@ def audit(rows: list[dict[str, str]], policy: str) -> list[dict]:
         if not a or not b:
             issues.append({"row": line, "severity": "error", "code": "missing_endpoint", "pair": pair})
             continue
-        endpoint_a = (ia, a) if ia else (None, a)
-        endpoint_b = (ib, b) if ib else (None, b)
+        if bool(ia) != bool(ib):
+            issues.append({"row": line, "severity": "error", "code": "incomplete_instrument_identity",
+                           "pair": pair, "details": "Provide both instrument IDs or neither; partial identity is ambiguous."})
+        endpoint_a = (ia or "", a)
+        endpoint_b = (ib or "", b)
         if endpoint_a == endpoint_b:
             issues.append({"row": line, "severity": "error", "code": "self_pair", "pair": pair})
         key = tuple(sorted((endpoint_a, endpoint_b)))
