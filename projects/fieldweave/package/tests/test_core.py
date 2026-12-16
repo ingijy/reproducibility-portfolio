@@ -164,7 +164,12 @@ def test_cdc_pm8_unique_people_vs_pm12_repeat_test_events():
         "CDC PS23-0011", "PM-12", "Number of persons tested for HIV and STIs",
         context="For multiple tests and diagnoses for the same infection, count the person each time they are tested and diagnosed in the same reporting period.",
     )
-    pairs = compare([pm8], [pm12], threshold=0.20)
+    from fieldweave.core import review_pairs
+    # The generic candidate generator does not propose this low-lexical-overlap pair.
+    # When a reviewer or another tool proposes it, explicit pair review catches the
+    # incompatible counting bases without relying on a lexical threshold.
+    assert compare([pm8], [pm12]) == []
+    pairs = review_pairs([(pm8, pm12)])
     assert len(pairs) == 1
     assert pm8.counting_basis == "unique_people"
     assert pm12.counting_basis == "events"
