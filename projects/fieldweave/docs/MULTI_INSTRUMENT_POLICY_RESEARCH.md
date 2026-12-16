@@ -46,7 +46,7 @@ The inspected upstream tests cover a two-instrument one-to-one case and a two-in
 CRAN mirror: https://github.com/cran/harmonydata
 File: `R/generate_crosswalk_table.R`
 
-The R port uses `used_question1` and `used_question2` with the same role-specific structure. The source-level pattern therefore appears in both ports. This is not independent confirmation of impact. R was not executed because it is unavailable in the environment.
+The CRAN package mirror inspected was `harmonydata 0.3.3` (published 2026-12-12). Its `R/generate_crosswalk_table.R` source blob SHA is `6aad52c46c3cb2d1a30fbaa917c353f9e3038cc6`. The R port uses `used_question1` and `used_question2` with the same role-specific structure. The source-level pattern therefore appears in both ports. This is not independent confirmation of impact. R was not executed because it is unavailable in the environment. A separate [R threshold-contract discrepancy report](HARMONY_R_THRESHOLD_DISCREPANCY.md) records another Python/R behavioral difference.
 
 ## Interpretation
 
