@@ -169,9 +169,13 @@ def audit_observations_csv(
         rows = list(reader)
 
     rules_document = json.loads(Path(rules_path).read_text(encoding="utf-8"))
+    if not isinstance(rules_document, dict):
+        raise ValueError("Rules file must contain a JSON object.")
     rules = rules_document.get("rules")
     if not isinstance(rules, list):
         raise ValueError("Rules file must contain a 'rules' array.")
+    if any(not isinstance(rule, dict) for rule in rules):
+        raise ValueError("Every item in the rules array must be a JSON object.")
 
     issues = audit_subset_constraints(rows, rules, columns=fieldnames)
     out = Path(output_dir)
