@@ -93,3 +93,12 @@ def test_same_question_number_in_different_instruments_are_distinct_endpoints():
          "question1_instrument_id": "instrument-C", "question2_instrument_id": "instrument-D"},
     ], policy="global-one-to-one")
     assert not any(x["code"] == "endpoint_reused" for x in issues)
+
+
+def test_audit_requires_explicit_policy():
+    try:
+        module.audit([{"question1_id": "A", "question2_id": "B"}])
+    except TypeError:
+        pass
+    else:
+        raise AssertionError("audit must not silently assume a cardinality policy")
