@@ -144,11 +144,13 @@ def _is_metric_label(value: str) -> bool:
     if len(text) < 12 or len(text) > 260:
         return False
     excluded = ("how to use", "enter data", "fill in", "example", "automatically", "template", "grant recipient",
-                "contact name", "phone number", "email address", "date of follow", "facility name", "facility contact")
+                "contact name", "phone number", "email address", "date of follow", "facility name", "facility contact",
+                "facility information", "list each p2 recommendation", "include updated", "total implemented",
+                "annual reductions")
     if any(term in text for term in excluded):
         return False
     metric_terms = (
-        "number of", "percentage of", "percent of", "total ", "annual savings", "one-time cost",
+        "number of", "percentage of", "percent of", "total number", "total amount", "total savings", "annual savings", "one-time cost",
         "hazardous", "air emissions", "water pollution", "water use", "mtco2e", "business facilities",
         "amount of", "rate of", "annual reduction", "annual reductions", "annual emission", "annual water",
     )
@@ -186,10 +188,9 @@ def load_fields(path: str | Path) -> list[Field]:
                         label = _clean(value)
                         if not label or not _is_metric_label(label):
                             continue
-                        context = " ".join(
-                            other for idx, other in enumerate(row_text, 1)
-                            if idx != column_index and other and not _is_metric_label(other)
-                        )
+                        # In this layout, adjacent cells are different measures/units;
+                        # do not concatenate them as if they defined this label.
+                        context = ""
                         locator = f"{ws.title}!{get_column_letter(column_index)}{row_num}"
                         item = _field(path, locator, label, context)
                         if item:
