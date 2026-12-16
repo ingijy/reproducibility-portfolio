@@ -11,7 +11,7 @@ from pathlib import Path
 POLICIES = ("global-one-to-one", "per-instrument-pair", "many-to-many")
 
 
-def audit(rows: list[dict[str, str]], policy: str = "global-one-to-one") -> list[dict]:
+def audit(rows: list[dict[str, str]], policy: str) -> list[dict]:
     """Audit structure under an explicit mapping policy; never changes the input.
 
     global-one-to-one: each variable ID may appear in at most one pair overall.
@@ -86,7 +86,7 @@ def audit(rows: list[dict[str, str]], policy: str = "global-one-to-one") -> list
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("input", type=Path)
-    parser.add_argument("--policy", choices=POLICIES, default="global-one-to-one",
+    parser.add_argument("--policy", choices=POLICIES, required=True,
                         help="mapping cardinality contract; choose explicitly for your crosswalk")
     parser.add_argument("--out", type=Path, default=Path("fieldweave-audit"))
     args = parser.parse_args()
