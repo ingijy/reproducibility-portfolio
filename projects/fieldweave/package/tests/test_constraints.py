@@ -119,6 +119,32 @@ def test_cli_writes_audit_and_preserves_input(tmp_path):
     assert (output / "audit.csv").exists()
 
 
+def test_rules_document_must_be_an_object(tmp_path):
+    source = tmp_path / "observations.csv"
+    source.write_text(
+        "metric_id,period,group_key,value,unit\\nPM-8,2026-Q1,all,100,people\\n",
+        encoding="utf-8",
+    )
+    rules_path = tmp_path / "rules.json"
+    rules_path.write_text("[]", encoding="utf-8")
+    import pytest
+    with pytest.raises(ValueError, match="JSON object"):
+        audit_observations_csv(source, rules_path, tmp_path / "out")
+
+
+def test_each_rule_must_be_an_object(tmp_path):
+    source = tmp_path / "observations.csv"
+    source.write_text(
+        "metric_id,period,group_key,value,unit\\nPM-8,2026-Q1,all,100,people\\n",
+        encoding="utf-8",
+    )
+    rules_path = tmp_path / "rules.json"
+    rules_path.write_text('{"rules": ["not-a-rule"]}', encoding="utf-8")
+    import pytest
+    with pytest.raises(ValueError, match="each item"):
+        audit_observations_csv(source, rules_path, tmp_path / "out")
+
+
 def test_csv_audit_uses_source_rule_provenance(tmp_path):
     source = tmp_path / "observations.csv"
     source.write_text(
