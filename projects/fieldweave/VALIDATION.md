@@ -169,7 +169,7 @@ This establishes that the extractor can recover these selected real indicator de
 
 ## FieldWeave v0.5.0 release candidate: full verification
 
-Latest GitHub Actions run: https://github.com/ingijy/reproducibility-portfolio/actions/runs/49772432971
+Latest GitHub Actions run: https://github.com/ingijy/reproducibility-portfolio/actions/runs/49772793619
 
 All jobs passed:
 - Package regression suite: 30 passed.
@@ -180,6 +180,6 @@ All jobs passed:
 - Standalone crosswalk audit and Harmony bookkeeping reproduction passed.
 - Actual CRAN Harmony R 0.3.3 runtime characterization passed.
 
-Wheel SHA-256: `ed5ba9d666cfa8a84d177e55eda7166e5c6ecc21b57f099435b533377f3961a7`.
+Wheel SHA-256: `5832bfb91cc4aeb877a68211c0a2d61c97f715c48a782ea2a08a6baef40683f8`.
 
 The wheel is also preserved as a GitHub Actions artifact named `fieldweave-v0.5.0-wheel` for this workflow run.
