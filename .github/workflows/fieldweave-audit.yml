@@ -79,6 +79,16 @@ jobs:
           python -c "import fieldweave; print('Installed FieldWeave', fieldweave.__version__); assert fieldweave.__version__ == '0.5.0'"
       - name: Run real CLI comparison smoke test
         run: fieldweave compare examples/funder_a.csv examples/funder_b.csv --out /tmp/fieldweave-output
+      - name: Validate source-backed CDC subset example
+        run: fieldweave audit-values examples/cdc_observations_valid.csv --rules examples/cdc_subset_rules.json --out /tmp/fieldweave-values-valid
+      - name: Confirm invalid subset example fails closed
+        run: |
+          if fieldweave audit-values examples/cdc_observations_invalid.csv --rules examples/cdc_subset_rules.json --out /tmp/fieldweave-values-invalid; then
+            echo "Expected PM-9 > PM-8 to fail validation"
+            exit 1
+          else
+            echo "Correctly rejected PM-9 > PM-8"
+          fi
       - name: Preserve distributable wheel
         uses: actions/upload-artifact@v4
         with:
