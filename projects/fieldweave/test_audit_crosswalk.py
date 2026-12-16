@@ -123,3 +123,14 @@ def test_partial_instrument_identity_is_never_silently_accepted():
     ]
     issues = module.audit(rows, policy="global-one-to-one")
     assert any(x["code"] == "incomplete_instrument_identity" for x in issues)
+
+
+def test_instrument_identity_scope_must_be_consistent_across_file():
+    rows = [
+        {"question1_id": "A1", "question2_id": "B1",
+         "question1_instrument_id": "A", "question2_instrument_id": "B"},
+        {"question1_id": "C1", "question2_id": "D1",
+         "question1_instrument_id": "", "question2_instrument_id": ""},
+    ]
+    issues = module.audit(rows, policy="global-one-to-one")
+    assert any(x["code"] == "inconsistent_instrument_identity_scope" for x in issues)
