@@ -28,11 +28,11 @@ SOURCES = [
         "description": "FY24-25 Pollution Prevention grant facility-level reporting workbook.",
     },
     {
-        "id": "cdc-ppmr-performance-measures",
+        "id": "cdc-ps23-0011-performance-measures-guidance",
         "kind": "pdf",
-        "url": "https://www.cdc.gov/grants/documents/PPMR-A-Performance-Measures.pdf",
-        "publisher": "US Centers for Disease Control and Prevention",
-        "description": "Blank Performance Progress and Monitoring Report, Attachment A: Performance Measures.",
+        "url": "https://www.reginfo.gov/public/do/DownloadDocument?objectID=159669401",
+        "publisher": "US Centers for Disease Control and Prevention / OMB information collection",
+        "description": "CDC PS23-0011 Performance Measures Guidance v2.0, including explicit indicator definitions and counting rules.",
     },
 ]
 
