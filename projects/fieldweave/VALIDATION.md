@@ -79,3 +79,25 @@ Local assistant-executed validation in the current container:
 - `python -m fieldweave.cli audit-crosswalk benchmarks/harmony_one_to_one_repro.csv --policy global-one-to-one`: detected one endpoint-reuse error, wrote JSON/CSV reports, and returned exit code 1 as designed.
 
 The package CLI now requires an explicit mapping policy and returns non-zero for error-severity audit findings. The GitHub Actions workflow has a new package regression job; its remote result is pending.
+
+
+## Complete FieldWeave v0.4.0 package publication
+
+The full package source now lives in `package/`, including its installable `pyproject.toml`, core extraction/comparison engine, policy-aware audit module, CLI, tests, sample forms, and scripts.
+
+Local assistant-executed validation:
+- `pytest -q`: 28 passed.
+- `python -m compileall -q fieldweave scripts`: passed.
+- Built `fieldweave-0.4.0-py3-none-any.whl` (13,501 bytes).
+- Compare CLI extracted 3 and 4 fields and produced 5 candidate pairs.
+- Audit CLI detected the synthetic endpoint reuse, wrote JSON/CSV, and returned exit code 1 as designed.
+
+GitHub Actions verification at package PR head `f6055f1bf9e1bca3721d08e4271ce656d2495456`:
+- Standalone audit tests and pinned Harmony reproduction: passed.
+- Actual Harmony R 0.3.3 runtime characterization: passed.
+- FieldWeave v0.4.0 package install and regression suite: passed (23 tests).
+- Package compare CLI smoke test: passed.
+- Existing reproducibility portfolio CI: Windows and Ubuntu jobs passed.
+
+Workflow run: https://github.com/ingijy/reproducibility-portfolio/actions/runs/49762963475
+Portfolio cross-platform run: https://github.com/ingijy/reproducibility-portfolio/actions/runs/49762963539
