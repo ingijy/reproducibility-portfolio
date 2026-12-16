@@ -1,4 +1,4 @@
-# FieldWeave v0.4.0
+# FieldWeave v0.4.1
 
 Experimental local-first tooling for extracting fields from blank reporting forms and auditing exported crosswalks. It is not a validated semantic-equivalence engine or a compliance decision-maker.
 

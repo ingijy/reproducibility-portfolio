@@ -106,3 +106,13 @@ def test_cli_returns_nonzero_for_error_and_writes_report(tmp_path):
     assert result.returncode == 1
     payload = json.loads((output / "audit.json").read_text(encoding="utf-8"))
     assert payload["issues"][0]["code"] == "endpoint_reused"
+
+
+def test_empty_crosswalk_csv_with_pairwise_columns_is_valid(tmp_path):
+    source = tmp_path / "empty.csv"
+    source.write_text(
+        "question1_id,question2_id,question1_instrument_id,question2_instrument_id\n",
+        encoding="utf-8",
+    )
+    issues = audit_csv(source, tmp_path / "empty-audit", policy="per-instrument-pair")
+    assert issues == []
