@@ -125,3 +125,43 @@ GitHub Actions for FieldWeave v0.4.1 PR head `30e5f7ec0e1dc6fcaf5d4e8d26880469c9
 
 Workflow: https://github.com/ingijy/reproducibility-portfolio/actions/runs/49763864632
 Portfolio cross-platform run: https://github.com/ingijy/reproducibility-portfolio/actions/runs/49763864654
+
+
+## FieldWeave v0.5.0: public-template validation
+
+GitHub Actions run: https://github.com/ingijy/reproducibility-portfolio/actions/runs/49771470948
+
+All jobs passed at the tested code head:
+- Package regression suite: 29 passed.
+- Real CLI comparison smoke test: passed.
+- Public EPA/CDC template download and extraction assertions: passed.
+- Standalone crosswalk audit and pinned Harmony bookkeeping reproduction: passed.
+- Actual CRAN Harmony R 0.3.3 runtime characterization: passed.
+
+### EPA workbook
+
+The exact EPA FY24-25 P2 Template 1 workbook was downloaded from the official EPA website:
+- SHA-256: `94c41d7198f90632ee2c09f813ae44f1485f8cac4ae2c60d96dac1928b67619c`
+- Size: 733,623 bytes
+- Worksheets: 80
+- Extracted entries: 22 from Aggregate Results and the first Facility sheet.
+- Distinct labels: 14.
+- Required measure terms found; required section/instruction/total-row noise checks passed.
+
+### CDC performance-measure guidance
+
+The exact CDC PS23-0011 Performance Measures Guidance v2.0 PDF was downloaded through Reginfo:
+- SHA-256: `f0a033b7ec2238209a1c4c745a8330daa7b0adc2d3ae1b8164bfb4be52841686`
+- Size: 509,101 bytes
+- Pages: 12
+- Extracted candidates: 40 (includes some table-of-contents and section-heading noise; precision/recall not yet measured).
+
+Validated live extraction:
+- PM-8 page 9 -> `unique_people`.
+- PM-12 page 11 -> `mixed_context`.
+- PM-12 symptom/anatomic-site component -> `events`.
+- PM-12 Table B4b component -> `unique_people`.
+
+The source-hash and extraction manifest summary is preserved at [public_template_probe_2026-12-16.json](package/benchmarks/public_template_probe_2026-12-16.json). The workflow artifact retains the downloaded source snapshots for 90 days.
+
+This establishes that the extractor can recover these selected real indicator definitions and counting distinctions from the live public PDF and workbook. It does not establish full-document extraction accuracy, expert agreement, or user value.
