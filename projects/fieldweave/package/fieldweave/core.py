@@ -113,6 +113,7 @@ def _field(source: Path, locator: str, label: str, context: str = "", options: s
            assessment_stage: str = "", respondent: str = "", age_group: str = "",
            counting_basis: str = "") -> Field | None:
     label = _clean(label)
+    label = re.sub(r"\\s+Select header for help$", "", label, flags=re.I)
     context = _clean(context)
     options = _clean(options)
     if not label or len(label) < 3 or len(label) > 500:
@@ -214,7 +215,7 @@ def load_fields(path: str | Path) -> list[Field]:
                                          data.get("counting_basis", data.get("counting_rule", ""))))
         wb.close()
     elif suffix == ".pdf":
-        import fitz
+        import pymupdf as fitz
         doc = fitz.open(path)
         full_text = "\n".join(page.get_text("text") for page in doc)
         assessment_stage, respondent, age_group = _document_metadata(full_text)
@@ -223,9 +224,12 @@ def load_fields(path: str | Path) -> list[Field]:
         for page_no, page in enumerate(doc, 1):
             lines = [x.strip() for x in page.get_text("text").splitlines() if x.strip()]
             page_text = " ".join(lines)
+            is_table_of_contents = "table of contents" in page_text.lower()
             for i, line in enumerate(lines):
                 measure_match = measure_code.match(line)
                 if measure_match:
+                    if is_table_of_contents:
+                        continue
                     code, description = measure_match.group(1), measure_match.group(2).strip()
                     next_index = i + 1
                     if not description and next_index < len(lines):
