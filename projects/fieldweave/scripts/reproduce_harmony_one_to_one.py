@@ -57,6 +57,18 @@ def main():
     assert not current_unique
     assert corrected_unique
 
+    # Equal-score tie: Python's stable sort preserves q2/q1 insertion order.
+    tied = np.array([
+        [1.00, 0.50, 0.50],
+        [0.50, 1.00, 0.50],
+        [0.50, 0.50, 1.00],
+    ])
+    tied_current = current_harmony_bookkeeping(tied)
+    tied_nodes = [node for left, right, _ in tied_current for node in (left, right)]
+    print("Equal-score current selection:", tied_current)
+    print("Equal-score endpoint uniqueness:", len(tied_nodes) == len(set(tied_nodes)))
+    assert len(tied_nodes) != len(set(tied_nodes))
+
 
 if __name__ == "__main__":
     main()
