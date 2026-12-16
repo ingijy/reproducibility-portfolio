@@ -18,4 +18,4 @@ include = ["fieldweave*"]
 
 [tool.pytest.ini_options]
 addopts = "-q"
-testpaths = ["tests"]
+testpaths = ["."]
