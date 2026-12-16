@@ -1,0 +1,152 @@
+from pathlib import Path
+
+from fieldweave.core import Field, compare, load_fields, write_outputs
+
+ROOT = Path(__file__).parents[1]
+
+
+def test_csv_import_and_locations():
+    fields = load_fields(ROOT / "examples/funder_a.csv")
+    assert len(fields) == 3
+    assert fields[0].locator == "row 2"
+    assert fields[0].unit == "people"
+    assert fields[0].period == "quarterly"
+
+
+def test_overlap_suggestions_are_never_auto_merged():
+    left = load_fields(ROOT / "examples/funder_a.csv")
+    right = load_fields(ROOT / "examples/funder_b.csv")
+    pairs = compare(left, right)
+    assert len(pairs) == 5
+    assert any("unit differs" in " ".join(pair["conflicts"]) for pair in pairs)
+    assert all(pair["automatic_merge"] is False for pair in pairs)
+    assert any("period differs" in " ".join(pair["conflicts"]) for pair in pairs)
+
+
+def test_unrelated_fields_do_not_match_at_default_threshold():
+    left = [Field("a", "row 1", "Number of people served")]
+    right = [Field("b", "row 1", "Kilowatt hours consumed by refrigeration equipment")]
+    assert compare(left, right) == []
+
+
+def test_empty_inputs_write_valid_outputs(tmp_path):
+    write_outputs([], [], [], tmp_path)
+    assert (tmp_path / "matches.csv").read_text(encoding="utf-8-sig").startswith("left_key")
+    assert "Candidate pairs: 0" in (tmp_path / "report.html").read_text(encoding="utf-8")
+
+
+def test_html_escapes_untrusted_labels(tmp_path):
+    left = [Field("a", "row 1", "<script>alert(1)</script>")]
+    right = [Field("b", "row 1", "<script>alert(1)</script>")]
+    write_outputs(left, right, compare(left, right), tmp_path)
+    html = (tmp_path / "report.html").read_text(encoding="utf-8")
+    assert "<script>" not in html
+    assert "&lt;script&gt;" in html
+
+
+def test_xlsx_import_all_sheets_and_provenance(tmp_path):
+    from openpyxl import Workbook
+    path = tmp_path / "template.xlsx"
+    workbook = Workbook()
+    sheet = workbook.active
+    sheet.title = "Quarterly"
+    sheet.append(["Question", "Definition", "Options"])
+    sheet.append(["People served", "Unique clients during the quarter", "Count"])
+    second = workbook.create_sheet("Annual")
+    second.append(["label", "description"])
+    second.append(["People served", "Unique clients for the full year"])
+    workbook.save(path)
+    fields = load_fields(path)
+    assert len(fields) == 2
+    assert fields[0].locator == "Quarterly!row 2"
+    assert fields[1].period == "annual"
+
+
+def test_docx_import_paragraph_and_table(tmp_path):
+    from docx import Document
+    path = tmp_path / "template.docx"
+    document = Document()
+    document.add_paragraph("How many participants completed the program?")
+    table = document.add_table(rows=1, cols=2)
+    table.rows[0].cells[0].text = "Number of referrals"
+    table.rows[0].cells[1].text = "Total referrals this quarter"
+    document.save(path)
+    fields = load_fields(path)
+    assert len(fields) == 2
+    assert fields[0].locator == "paragraph 1"
+    assert fields[1].locator == "table 1, row 1"
+
+
+def test_pdf_import_page_locator_and_alphanumeric_ids(tmp_path):
+    import fitz
+    path = tmp_path / "template.pdf"
+    document = fitz.open()
+    page = document.new_page()
+    page.insert_text((72, 72), "A1. What is your employment status?\nB7a. Have you received services?")
+    document.save(path)
+    document.close()
+    fields = load_fields(path)
+    assert len(fields) == 2
+    assert all(field.locator.startswith("page 1") for field in fields)
+    assert fields[0].label.startswith("A1.")
+
+
+def test_unsupported_file_fails_explicitly(tmp_path):
+    import pytest
+    path = tmp_path / "input.bin"
+    path.write_bytes(b"not a form")
+    with pytest.raises(ValueError, match="Unsupported file type"):
+        load_fields(path)
+
+
+def test_semantic_contradictions_are_flagged():
+    cases = [
+        ("Number of clients referred", "Number of clients served", "service action"),
+        ("People enrolled in program", "People completing program", "program stage"),
+        ("Average income", "Total income", "statistic"),
+        ("Children served", "Adults served", "population"),
+        ("Number of referrals received", "Number of referrals made", "referral direction"),
+        ("Training hours delivered", "Training sessions delivered", "training measure"),
+    ]
+    for left, right, expected in cases:
+        pairs = compare([Field("a", "row 1", left)], [Field("b", "row 1", right)])
+        assert pairs
+        assert any(expected in conflict for conflict in pairs[0]["conflicts"])
+        assert pairs[0]["suggestion"] == "review_conflict"
+        assert pairs[0]["automatic_merge"] is False
+
+
+def test_aliases_recover_clear_lexical_misses_without_claiming_probability():
+    pairs = compare(
+        [Field("a", "row 1", "Number of people served")],
+        [Field("b", "row 1", "Count of individuals receiving services")],
+    )
+    assert len(pairs) == 1
+    assert pairs[0]["lexical_score"] > 0
+    assert pairs[0]["automatic_merge"] is False
+
+
+def test_percent_and_currency_symbols_are_detected():
+    from fieldweave.core import _metadata
+    assert _metadata("Employment rate (%)", "", "")[0] == "percent"
+    assert _metadata("Total grant amount ($)", "", "")[0] == "currency"
+
+
+def test_pdf_form_stage_metadata_blocks_direct_equivalence(tmp_path):
+    import fitz
+    def make_form(path, stage):
+        document = fitz.open()
+        page = document.new_page()
+        page.insert_text((72, 72), f"Age: ADULT (18+)\nRespondent: CLIENT\nAssessment: {stage.upper()}\nA2. My mental health is fine most days.")
+        document.save(path)
+        document.close()
+    baseline = tmp_path / "baseline.pdf"
+    annual = tmp_path / "annual.pdf"
+    make_form(baseline, "baseline")
+    make_form(annual, "annual")
+    left = next(field for field in load_fields(baseline) if "mental health" in field.label)
+    right = next(field for field in load_fields(annual) if "mental health" in field.label)
+    assert left.assessment_stage == "baseline"
+    assert right.assessment_stage == "annual"
+    pairs = compare([left], [right])
+    assert any("assessment stage differs" in conflict for conflict in pairs[0]["conflicts"])
