@@ -150,3 +150,47 @@ def test_pdf_form_stage_metadata_blocks_direct_equivalence(tmp_path):
     assert right.assessment_stage == "annual"
     pairs = compare([left], [right])
     assert any("assessment stage differs" in conflict for conflict in pairs[0]["conflicts"])
+
+
+def test_cdc_pm8_unique_people_vs_pm12_repeat_test_events():
+    # Source: CDC PS23-0011 Performance Measures Guidance v2.0, pages 8-9.
+    # PM-8: unique people receiving any sexual health service in the period.
+    # PM-12: when a person has multiple tests, count that person each time tested.
+    pm8 = Field(
+        "CDC PS23-0011", "PM-8", "Number of persons provided sexual health services",
+        context="Count total and disaggregated UNIQUE people who received ANY sexual health services at the clinic in the specified reporting period.",
+    )
+    pm12 = Field(
+        "CDC PS23-0011", "PM-12", "Number of persons tested for HIV and STIs",
+        context="For multiple tests and diagnoses for the same infection, count the person each time they are tested and diagnosed in the same reporting period.",
+    )
+    pairs = compare([pm8], [pm12], threshold=0.20)
+    assert len(pairs) == 1
+    assert pm8.counting_basis == "unique_people"
+    assert pm12.counting_basis == "events"
+    assert any("counting basis differs" in item for item in pairs[0]["conflicts"])
+    assert pairs[0]["suggestion"] == "review_conflict"
+    assert pairs[0]["automatic_merge"] is False
+
+
+def test_counting_basis_unknown_is_not_guessed():
+    left = Field("a", "PM-1", "Number of people served")
+    right = Field("b", "PM-2", "Number of people tested")
+    pairs = compare([left], [right], threshold=0.20)
+    assert pairs
+    assert left.counting_basis == ""
+    assert right.counting_basis == ""
+    assert not any("counting basis differs" in item for item in pairs[0]["conflicts"])
+
+
+def test_counting_basis_can_be_explicit_in_csv(tmp_path):
+    from fieldweave.core import load_fields
+    source = tmp_path / "metrics.csv"
+    source.write_text(
+        "label,definition,counting_basis\\n"
+        "People served,Unique people who received a service,unique_people\\n"
+        "Tests conducted,Count each test event,events\\n",
+        encoding="utf-8",
+    )
+    fields = load_fields(source)
+    assert [field.counting_basis for field in fields] == ["unique_people", "events"]
