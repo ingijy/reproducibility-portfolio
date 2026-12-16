@@ -106,12 +106,43 @@ def main() -> None:
                 "field_count": len(extracted),
                 "first_fields": [
                     {"label": field.label, "locator": field.locator, "unit": field.unit,
-                     "period": field.period}
+                     "period": field.period, "counting_basis": field.counting_basis}
                     for field in extracted[:30]
                 ],
             }
         except Exception as exc:
             record["fieldweave_extraction"] = {"error": f"{type(exc).__name__}: {exc}"}
+        extracted_fields = load_fields(path)
+        if source["id"] == "epa-p2-template-1-fy24-25":
+            labels = [field.label.lower() for field in extracted_fields]
+            required = ("number of business facilities", "water use", "hazardous material input")
+            missing = [term for term in required if not any(term in label for label in labels)]
+            forbidden = ("facility information", "total implemented", "list each p2 recommendation")
+            noise = [label for label in labels if any(term in label for term in forbidden)]
+            record["validation"] = {"required_measure_terms_found": not missing,
+                                    "missing_measure_terms": missing, "false_positive_labels": noise}
+            if missing or noise:
+                raise AssertionError(f"EPA P2 extraction validation failed: {record['validation']}")
+        elif source["id"] == "cdc-ps23-0011-performance-measures-guidance":
+            by_locator = {field.locator: field for field in extracted_fields}
+            pm8 = next((field for field in extracted_fields if field.label.startswith("PM-8.")), None)
+            pm12 = next((field for field in extracted_fields if field.label.startswith("PM-12.")), None)
+            pm12_events = next((field for field in extracted_fields if "PM-12 symptom/anatomic-site component" in field.locator), None)
+            pm12_unique = next((field for field in extracted_fields if "PM-12 Table B4b component" in field.locator), None)
+            record["validation"] = {
+                "pm8_found": pm8 is not None,
+                "pm12_found": pm12 is not None,
+                "pm8_counting_basis": pm8.counting_basis if pm8 else None,
+                "pm12_counting_basis": pm12.counting_basis if pm12 else None,
+                "pm12_event_component": pm12_events.counting_basis if pm12_events else None,
+                "pm12_unique_component": pm12_unique.counting_basis if pm12_unique else None,
+            }
+            if not pm8 or not pm12 or not pm12_events or not pm12_unique:
+                raise AssertionError(f"CDC indicator extraction incomplete: {record['validation']}")
+            if pm8.counting_basis != "unique_people" or pm12.counting_basis != "mixed_context":
+                raise AssertionError(f"CDC aggregate counting semantics mismatch: {record['validation']}")
+            if pm12_events.counting_basis != "events" or pm12_unique.counting_basis != "unique_people":
+                raise AssertionError(f"CDC component counting semantics mismatch: {record['validation']}")
         manifest["sources"].append(record)
         print(json.dumps({
             "source_id": record["id"],
