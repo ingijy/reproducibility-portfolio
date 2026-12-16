@@ -58,3 +58,10 @@ The exhaustive check covers all strict edge-weight orderings for complete undire
 ## Reproduction caution
 
 All test results were executed by the assistant or GitHub Actions, not as the user's personal manual reproductions.
+
+
+## Upstream communication status
+
+A targeted search of open and closed `harmonydata/harmony_r` issues found no matching report about the absolute-value threshold behavior. An issue submission was attempted after runtime confirmation, but the connected GitHub integration returned HTTP 403 (`Resource not accessible by integration`). No upstream issue was created. The ready-to-submit report is preserved in [UPSTREAM_REPORT_DRAFT.md](docs/UPSTREAM_REPORT_DRAFT.md).
+
+The integration has read access to the upstream repository but lacks issue-creation permission. No attempt was made to bypass this access boundary.
