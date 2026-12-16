@@ -221,3 +221,30 @@ All jobs passed:
 Wheel SHA-256: `4a1ed4a73d6d11032114bc7cec510c29b73ea10f348c00543e07d70c4abcf199` (17,722 bytes).
 
 The CDC rule is source-cited to PS23-0011 page 9. Observations are compared only for matching period, group key, and unit. Decimal arithmetic is used; missing counterpart observations are warnings and are not treated as zero. The full rules and sample data are in `package/examples/cdc_subset_rules.json`, `cdc_observations_valid.csv`, and `cdc_observations_invalid.csv`.
+
+
+## FieldWeave v0.6.0 post-release audit hardening
+
+Date: 2026-12-16. These are narrow fail-closed input-validation fixes to the existing numeric subset auditor; the package version and valid-data comparison semantics remain unchanged.
+
+### PR #8 — unevaluable rules and malformed rule documents
+
+[PR #8](https://github.com/ingijy/reproducibility-portfolio/pull/8) addresses two cases:
+- If neither the subset nor superset metric has any valid observations, the auditor now emits an error-level `rule_metrics_not_observed` finding instead of returning an empty success.
+- The JSON rule document, its `rules` array, and each rule object are validated before use. The direct Python API also rejects non-object rule entries.
+
+Regression coverage includes empty observations with the required schema, malformed JSON roots, non-object rule entries, and direct API calls.
+
+The final merged-code workflow [run #109](https://github.com/ingijy/reproducibility-portfolio/actions/runs/49820525861) passed the FieldWeave package suite (**44 tests**), wheel build/install, CLI smoke tests, valid and deliberately invalid CDC subset examples, and live public-template probes. The initial attempt had two malformed test-fixture newline escapes; those were corrected before the passing run.
+
+### PR #9 — empty rule lists
+
+[PR #9](https://github.com/ingijy/reproducibility-portfolio/pull/9) rejects an empty `rules` list. Without this check, a blank or accidentally emptied rules file could return success despite evaluating no constraint.
+
+The final merged-code workflow [run #110](https://github.com/ingijy/reproducibility-portfolio/actions/runs/49822644194) passed the FieldWeave package suite (**45 tests**), wheel build/install, CLI smoke tests, CDC positive/negative examples, public-template probes, standalone crosswalk tests, and the actual Harmony R runtime characterization.
+
+### Scope and remaining limits
+
+These fixes establish fail-closed behavior for the tested empty/malformed configuration cases. They do not establish that every rule is scientifically appropriate, that source metric identifiers are semantically correct, or that real reporting datasets are complete. One-sided missing counterparts remain warnings rather than assumed zeros. Decimal arithmetic, period/group alignment, unit matching, and the source-cited CDC subset rule are unchanged.
+
+Both changes are merged into `main`. No new scientific finding, product-market-fit claim, or external user adoption is implied by these software-quality fixes.
