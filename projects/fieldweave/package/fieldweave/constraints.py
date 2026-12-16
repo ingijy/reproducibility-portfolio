@@ -37,6 +37,8 @@ def audit_subset_constraints(
         raise ValueError("Rules must be a list.")
     if any(not isinstance(rule, dict) for rule in rules):
         raise ValueError("Every rule must be an object.")
+    if not rules:
+        raise ValueError("At least one subset rule is required; refusing to run an empty audit.")
 
     rows = list(observations)
     available_columns = set(columns) if columns is not None else (set(rows[0]) if rows else set())
