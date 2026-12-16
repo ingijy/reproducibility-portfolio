@@ -178,7 +178,18 @@ def audit_observations_csv(
         missing = set(OBSERVATION_COLUMNS) - set(fieldnames)
         if missing:
             raise ValueError("Missing observation columns: " + ", ".join(sorted(missing)))
-        rows = list(reader)
+        rows = []
+        for row_number, row in enumerate(reader, 2):
+            if None in row:
+                extra_count = len(row[None])
+                raise ValueError(
+                    f"Observation CSV row {row_number} contains {extra_count} extra field(s) beyond the header."
+                )
+            if any(value is None for value in row.values()):
+                raise ValueError(
+                    f"Observation CSV row {row_number} has fewer fields than the header."
+                )
+            rows.append(row)
 
     rules_document = json.loads(Path(rules_path).read_text(encoding="utf-8"))
     if not isinstance(rules_document, dict):
