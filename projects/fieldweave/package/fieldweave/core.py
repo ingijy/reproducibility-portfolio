@@ -23,6 +23,12 @@ class Field:
     age_group: str = ""
     counting_basis: str = ""
 
+    def __post_init__(self) -> None:
+        object.__setattr__(
+            self, "counting_basis",
+            _counting_basis(self.label, self.context, self.options, self.counting_basis),
+        )
+
     @property
     def key(self) -> str:
         return f"{Path(self.source).name}:{self.locator}"
