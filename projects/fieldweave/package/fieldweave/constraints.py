@@ -33,6 +33,11 @@ def audit_subset_constraints(
     Decimal to avoid binary floating-point boundary errors. The input is never
     changed.
     """
+    if not isinstance(rules, list):
+        raise ValueError("Rules must be a list.")
+    if any(not isinstance(rule, dict) for rule in rules):
+        raise ValueError("Every rule must be an object.")
+
     rows = list(observations)
     available_columns = set(columns) if columns is not None else (set(rows[0]) if rows else set())
     missing = set(OBSERVATION_COLUMNS) - available_columns
