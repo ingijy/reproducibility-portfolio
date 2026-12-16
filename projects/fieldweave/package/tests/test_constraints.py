@@ -90,6 +90,14 @@ def test_missing_counterpart_is_warning_not_assumed_zero():
     assert issues[0]["severity"] == "warning"
 
 
+def test_direct_api_rejects_non_object_rules():
+    import pytest
+    with pytest.raises(ValueError, match="Every rule"):
+        audit_subset_constraints([], ["not-a-rule"], columns={
+            "metric_id", "period", "group_key", "value", "unit"
+        })
+
+
 def test_rule_with_no_observations_fails_closed():
     issues = audit_subset_constraints([], RULES, columns={
         "metric_id", "period", "group_key", "value", "unit"
