@@ -117,7 +117,7 @@ def test_rule_with_no_observations_fails_closed():
 
 def test_cli_writes_audit_and_preserves_input(tmp_path):
     source = tmp_path / "observations.csv"
-    original = "metric_id,period,group_key,value,unit\nPM-8,2026-Q1,all,100,people\nPM-9,2026-Q1,all,120,people\n"
+    original = "metric_id,period,group_key,value,unit\\nPM-8,2026-Q1,all,100,people\\nPM-9,2026-Q1,all,120,people\\n"
     source.write_text(original, encoding="utf-8")
     rules_path = tmp_path / "rules.json"
     rules_path.write_text(json.dumps({"rules": RULES}), encoding="utf-8")
@@ -138,7 +138,7 @@ def test_cli_writes_audit_and_preserves_input(tmp_path):
 def test_rules_document_must_be_an_object(tmp_path):
     source = tmp_path / "observations.csv"
     source.write_text(
-        "metric_id,period,group_key,value,unit\nPM-8,2026-Q1,all,100,people\n",
+        "metric_id,period,group_key,value,unit\\nPM-8,2026-Q1,all,100,people\\n",
         encoding="utf-8",
     )
     rules_path = tmp_path / "rules.json"
@@ -151,7 +151,7 @@ def test_rules_document_must_be_an_object(tmp_path):
 def test_each_rule_must_be_an_object(tmp_path):
     source = tmp_path / "observations.csv"
     source.write_text(
-        "metric_id,period,group_key,value,unit\nPM-8,2026-Q1,all,100,people\n",
+        "metric_id,period,group_key,value,unit\\nPM-8,2026-Q1,all,100,people\\n",
         encoding="utf-8",
     )
     rules_path = tmp_path / "rules.json"
@@ -164,7 +164,7 @@ def test_each_rule_must_be_an_object(tmp_path):
 def test_csv_audit_uses_source_rule_provenance(tmp_path):
     source = tmp_path / "observations.csv"
     source.write_text(
-        "metric_id,period,group_key,value,unit\nPM-8,2026-Q1,all,100,people\nPM-9,2026-Q1,all,60,people\n",
+        "metric_id,period,group_key,value,unit\\nPM-8,2026-Q1,all,100,people\\nPM-9,2026-Q1,all,60,people\\n",
         encoding="utf-8",
     )
     rules_path = tmp_path / "rules.json"
@@ -173,3 +173,29 @@ def test_csv_audit_uses_source_rule_provenance(tmp_path):
     assert issues == []
     payload = json.loads((tmp_path / "out" / "audit.json").read_text(encoding="utf-8"))
     assert payload["rules"][0]["source"]["page"] == 9
+
+
+def test_duplicate_required_csv_headers_are_rejected(tmp_path):
+    import pytest
+    source = tmp_path / "observations.csv"
+    source.write_text(
+        "metric_id,period,group_key,value,value,unit\\nPM-8,2026-Q1,all,100,999,people\\n",
+        encoding="utf-8",
+    )
+    rules_path = tmp_path / "rules.json"
+    rules_path.write_text(json.dumps({"rules": RULES}), encoding="utf-8")
+    with pytest.raises(ValueError, match="duplicate column names.*'value'"):
+        audit_observations_csv(source, rules_path, tmp_path / "out")
+
+
+def test_duplicate_optional_csv_headers_are_also_rejected(tmp_path):
+    import pytest
+    source = tmp_path / "observations.csv"
+    source.write_text(
+        "metric_id,period,group_key,value,unit,notes,notes\\nPM-8,2026-Q1,all,100,people,a,b\\n",
+        encoding="utf-8",
+    )
+    rules_path = tmp_path / "rules.json"
+    rules_path.write_text(json.dumps({"rules": RULES}), encoding="utf-8")
+    with pytest.raises(ValueError, match="duplicate column names.*'notes'"):
+        audit_observations_csv(source, rules_path, tmp_path / "out")
