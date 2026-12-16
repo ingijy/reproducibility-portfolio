@@ -47,6 +47,8 @@ pytest -q
 
 - Lexical scores are not probabilities and do not prove semantic equivalence.
 - Heuristic contradictions are incomplete and can be wrong.
+- Counting-basis checks can distinguish explicitly documented unique-person counts from repeated test/visit events; absent source definitions remain unknown.
+- Numerator/denominator, universe, disaggregation, target, and subset invariants are not yet fully modeled as typed fields.
 - Scanned PDFs, nested skip logic, denominators, and complex response scales are not reliably understood.
 - No real-user time savings or product-market fit has been established.
 - Use blank templates only. Do not process personal or sensitive client records.
