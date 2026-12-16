@@ -102,3 +102,24 @@ def test_audit_requires_explicit_policy():
         pass
     else:
         raise AssertionError("audit must not silently assume a cardinality policy")
+
+
+def test_per_instrument_pair_duplicate_is_detected_when_row_orientation_reverses():
+    rows = [
+        {"question1_id": "A1", "question2_id": "B1",
+         "question1_instrument_id": "A", "question2_instrument_id": "B"},
+        {"question1_id": "B1", "question2_id": "A1",
+         "question1_instrument_id": "B", "question2_instrument_id": "A"},
+    ]
+    issues = module.audit(rows, policy="per-instrument-pair")
+    assert any(x["code"] == "duplicate_pair" for x in issues)
+    assert any(x["code"] == "endpoint_reused" for x in issues)
+
+
+def test_partial_instrument_identity_is_never_silently_accepted():
+    rows = [
+        {"question1_id": "A1", "question2_id": "B1",
+         "question1_instrument_id": "A", "question2_instrument_id": ""}
+    ]
+    issues = module.audit(rows, policy="global-one-to-one")
+    assert any(x["code"] == "incomplete_instrument_identity" for x in issues)
