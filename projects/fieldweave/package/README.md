@@ -1,0 +1,55 @@
+# FieldWeave v0.4.0
+
+Experimental local-first tooling for extracting fields from blank reporting forms and auditing exported crosswalks. It is not a validated semantic-equivalence engine or a compliance decision-maker.
+
+## Install
+
+Python 3.10+:
+
+```bash
+python -m venv .venv
+# Windows: .venv\\Scripts\\activate
+# macOS/Linux: source .venv/bin/activate
+pip install -e .
+```
+
+## Compare two forms
+
+```bash
+fieldweave compare examples/funder_a.csv examples/funder_b.csv --out output
+```
+
+Open `output/report.html`. The tool extracts CSV, XLSX/XLSM, text-based PDF, and DOCX content, retains source locators, and produces lexical candidate pairs with heuristic contradiction flags. It never automatically merges fields.
+
+## Audit a crosswalk
+
+An explicit cardinality policy is mandatory:
+
+```bash
+fieldweave audit-crosswalk crosswalk.csv --policy global-one-to-one --out audit-output
+```
+
+Supported policies:
+- `global-one-to-one`: a variable may occur in at most one pair overall.
+- `per-instrument-pair`: a variable may occur once against each counterpart instrument; both instrument-ID columns are required.
+- `many-to-many`: endpoint reuse is allowed.
+
+The audit checks missing endpoints, self-pairs, duplicate unordered pairs, endpoint reuse, inconsistent instrument identity, and invalid similarity scores. It does not edit or repair the source CSV. Error-severity findings return a non-zero exit code.
+
+## Tests
+
+```bash
+pip install -e . pytest
+pytest -q
+```
+
+## Limits and privacy
+
+- Lexical scores are not probabilities and do not prove semantic equivalence.
+- Heuristic contradictions are incomplete and can be wrong.
+- Scanned PDFs, nested skip logic, denominators, and complex response scales are not reliably understood.
+- No real-user time savings or product-market fit has been established.
+- Use blank templates only. Do not process personal or sensitive client records.
+- No model API or external service is called by the local prototype.
+
+See the parent project directory for competitive research, the Harmony R runtime investigation, and validation evidence.
