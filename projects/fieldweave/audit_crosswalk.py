@@ -32,7 +32,7 @@ def audit(rows: list[dict[str, str]], policy: str = "global-one-to-one") -> list
 
     issues: list[dict] = []
     used: dict[tuple, list[int]] = defaultdict(list)
-    seen: dict[tuple[str, str], int] = {}
+    seen: dict[tuple[tuple, tuple], int] = {}
     for line, row in enumerate(rows, 2):
         a = (row.get("question1_id") or "").strip()
         b = (row.get("question2_id") or "").strip()
