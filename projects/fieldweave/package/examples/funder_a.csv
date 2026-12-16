@@ -1,0 +1,4 @@
+label,definition,options
+Number of people served,Count of unique participants receiving at least one service during the quarter,
+Number of service visits,Total completed service encounters during the quarter,
+Percentage of participants completing the program,Participants who completed divided by participants enrolled,Percent
