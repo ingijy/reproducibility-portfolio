@@ -92,7 +92,7 @@ jobs:
       - name: Preserve distributable wheel
         uses: actions/upload-artifact@v4
         with:
-          name: fieldweave-v0.5.0-wheel
+          name: fieldweave-v0.6.0-wheel
           path: projects/fieldweave/package/dist/*.whl
           if-no-files-found: error
       - name: Probe current official public reporting templates
