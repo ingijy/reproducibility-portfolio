@@ -130,6 +130,52 @@ def _document_metadata(text: str) -> tuple[str, str, str]:
     return stage, respondent, age_group
 
 
+
+def _is_metric_label(value: str) -> bool:
+    text = _norm(value)
+    if len(text) < 12 or len(text) > 260:
+        return False
+    excluded = ("how to use", "enter data", "fill in", "example", "automatically", "template", "grant recipient",
+                "contact name", "phone number", "email address", "date of follow", "facility name", "facility contact")
+    if any(term in text for term in excluded):
+        return False
+    metric_terms = (
+        "number of", "percentage of", "percent of", "total ", "annual savings", "one-time cost",
+        "hazardous", "air emissions", "water pollution", "water use", "mtco2e", "business facilities",
+        "amount of", "rate of", "annual reduction", "annual emission", "annual water",
+    )
+    return any(term in text for term in metric_terms)
+
+
+def _load_epa_p2_workbook(path: Path, workbook) -> list[Field]:
+    """Read the EPA P2 grant workbook's label-first, multi-sheet form layout."""
+    from openpyxl.utils import get_column_letter
+
+    selected = []
+    if "Aggregate Results" in workbook.sheetnames:
+        selected.append(workbook["Aggregate Results"])
+    facility_sheets = [name for name in workbook.sheetnames if re.fullmatch(r"Facility \\d+", name)]
+    if facility_sheets:
+        selected.append(workbook[facility_sheets[0]])
+
+    fields: list[Field] = []
+    for sheet in selected:
+        for row in sheet.iter_rows(values_only=True):
+            row_text = [_clean(value) for value in row]
+            for column_index, value in enumerate(row, 1):
+                label = _clean(value)
+                if not label or not _is_metric_label(label):
+                    continue
+                context = " ".join(
+                    other for idx, other in enumerate(row_text, 1)
+                    if idx != column_index and other and not _is_metric_label(other)
+                )
+                locator = f"{sheet.title}!{get_column_letter(column_index)}{sheet._current_row if hasattr(sheet, '_current_row') else ''}"
+                # Read-only row iteration does not expose row numbers on tuple values;
+                # the explicit row counter below is applied in the replacement loop.
+                fields.append(_field(path, locator, label, context))
+    return [field for field in fields if field is not None]
+
 def load_fields(path: str | Path) -> list[Field]:
     path = Path(path)
     suffix = path.suffix.lower()
@@ -149,23 +195,43 @@ def load_fields(path: str | Path) -> list[Field]:
                                  low.get("counting_basis", low.get("counting_rule", ""))))
     elif suffix in (".xlsx", ".xlsm"):
         from openpyxl import load_workbook
+        from openpyxl.utils import get_column_letter
         wb = load_workbook(path, read_only=True, data_only=True)
-        for ws in wb.worksheets:
-            rows = ws.iter_rows(values_only=True)
-            header = next(rows, None)
-            if not header:
-                continue
-            names = [_clean(x).lower() for x in header]
-            for row_num, row in enumerate(rows, 2):
-                data = {names[i]: _clean(row[i]) for i in range(min(len(names), len(row))) if names[i]}
-                label = next((data[k] for k in ("label", "question", "field", "indicator", "name") if data.get(k)), "")
-                if not label:
+        facility_sheets = [name for name in wb.sheetnames if re.fullmatch(r"Facility \\d+", name)]
+        if "Aggregate Results" in wb.sheetnames and facility_sheets:
+            selected = [wb["Aggregate Results"], wb[facility_sheets[0]]]
+            for ws in selected:
+                for row_num, row in enumerate(ws.iter_rows(values_only=True), 1):
+                    row_text = [_clean(value) for value in row]
+                    for column_index, value in enumerate(row, 1):
+                        label = _clean(value)
+                        if not label or not _is_metric_label(label):
+                            continue
+                        context = " ".join(
+                            other for idx, other in enumerate(row_text, 1)
+                            if idx != column_index and other and not _is_metric_label(other)
+                        )
+                        locator = f"{ws.title}!{get_column_letter(column_index)}{row_num}"
+                        item = _field(path, locator, label, context)
+                        if item:
+                            fields.append(item)
+        else:
+            for ws in wb.worksheets:
+                rows = ws.iter_rows(values_only=True)
+                header = next(rows, None)
+                if not header:
                     continue
-                context = " ".join(data.get(k, "") for k in ("definition", "description", "notes", "instructions"))
-                options = data.get("options", data.get("response_options", ""))
-                fields.append(_field(path, f"{ws.title}!row {row_num}", label, context, options,
-                                     data.get("assessment_stage", ""), data.get("respondent", ""), data.get("age_group", ""),
-                                     data.get("counting_basis", data.get("counting_rule", ""))))
+                names = [_clean(x).lower() for x in header]
+                for row_num, row in enumerate(rows, 2):
+                    data = {names[i]: _clean(row[i]) for i in range(min(len(names), len(row))) if names[i]}
+                    label = next((data[k] for k in ("label", "question", "field", "indicator", "name") if data.get(k)), "")
+                    if not label:
+                        continue
+                    context = " ".join(data.get(k, "") for k in ("definition", "description", "notes", "instructions"))
+                    options = data.get("options", data.get("response_options", ""))
+                    fields.append(_field(path, f"{ws.title}!row {row_num}", label, context, options,
+                                         data.get("assessment_stage", ""), data.get("respondent", ""), data.get("age_group", ""),
+                                         data.get("counting_basis", data.get("counting_rule", ""))))
         wb.close()
     elif suffix == ".pdf":
         import fitz
