@@ -65,3 +65,25 @@ Regression tests use the published PM-8 and PM-12 definitions. They assert that 
 - Compare extracted text to authoritative guidance, not just synthetic fixtures.
 - Add explicit numerator/denominator and subset-rule support only after defining a schema that does not silently conflate different counting universes.
 - Keep source templates immutable and export a separate audit report.
+
+
+## Live source extraction results (2026-12-16)
+
+GitHub Actions downloaded and parsed the exact public files. The run passed all assertions: https://github.com/ingijy/reproducibility-portfolio/actions/runs/49771470948
+
+**EPA FY24-25 P2 Template 1**
+- 733,623 bytes; SHA-256: `94c41d7198f90632ee2c09f813ae44f1485f8cac4ae2c60d96dac1928b67619c`.
+- 80 worksheets.
+- FieldWeave extracted 22 entries across Aggregate Results and the first Facility tab, representing 14 distinct measure labels.
+- Verified output measure labels for number of facilities, water use, and hazardous material input; required-noise checks found no section/instruction/total-row false positives.
+- Source locators include `Aggregate Results!C29`, `Aggregate Results!C31`, and `Facility 1!B26`.
+
+**CDC PS23-0011 Performance Measures Guidance v2.0**
+- 509,101 bytes; SHA-256: `f0a033b7ec2238209a1c4c745a8330daa7b0adc2d3ae1b8164bfb4be52841686`.
+- 12 pages; FieldWeave emitted 40 text candidates, including some table-of-contents and section-heading noise.
+- PM-8 extracted from page 9 with `unique_people` counting basis.
+- PM-12 extracted from page 11 with `mixed_context` counting basis.
+- The PM-12 symptom/anatomic-site component was separately extracted as `events`.
+- The PM-12 Table B4b component was separately extracted as `unique_people`.
+
+This is now live extraction evidence, not merely a source-transcribed unit test. It still does not establish full-document extraction precision or recall; only the required indicator/component assertions are currently checked. The exact hashes, locators, and results are preserved in [public_template_probe_2026-12-16.json](../package/benchmarks/public_template_probe_2026-12-16.json).
