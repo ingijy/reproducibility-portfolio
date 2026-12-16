@@ -1,62 +1,43 @@
 # FieldWeave
 
-**Status:** experimental local prototype, v0.3.0. This project is an AI-assisted engineering effort; the artifacts and tests were produced with substantial AI assistance.
+**Status:** experimental local prototype, v0.3.0. This is an AI-assisted engineering effort. The local prototype contains more functionality than the source snapshot in this portfolio directory; the standalone structural audit utility below is independently runnable.
 
-FieldWeave is a local-first quality-assurance layer for reporting-form crosswalks. It extracts candidate fields from blank templates, preserves source locators, surfaces heuristic contradictions, and audits crosswalk exports for structural errors. It is not a validated semantic-equivalence engine, grant-management platform, or compliance decision-maker.
+FieldWeave explores evidence-linked quality assurance for reporting-form crosswalks. It is not a validated semantic-equivalence engine, grant-management platform, or compliance decision-maker.
 
-## Why this scope
+## Current research boundary
 
-Generic questionnaire matching is already served by projects such as [Harmony](https://github.com/harmonydata/harmony). FieldWeave therefore focuses on auditability and structural QA rather than replacing semantic matchers.
+Generic questionnaire matching is already served by [Harmony](https://github.com/harmonydata/harmony). FieldWeave should not compete as another generic matcher. The more defensible hypothesis is a local quality-assurance layer that checks exported mappings for structural constraints and preserves provenance for human review.
 
-## Current capabilities
+## Standalone crosswalk audit utility
 
-- Read CSV, XLSX/XLSM, text-based PDF, and DOCX templates.
-- Preserve row, worksheet, page, paragraph, and table locators.
-- Extract limited explicit form metadata (assessment stage, respondent, age group).
-- Generate candidate pairs with lexical diagnostic scores and heuristic conflict flags.
-- Audit crosswalk CSVs for missing endpoints, self-pairs, duplicate pairs, reused endpoints under a strict global one-to-one policy, and invalid scores.
-- Export CSV, JSON, and HTML reports.
-- Process locally; no model API or network call is required.
-
-## Important limitations
-
-- Candidate scores are lexical diagnostics, not probabilities.
-- Heuristic metadata and contradiction extraction is incomplete and may be wrong.
-- Scanned PDFs, complex layouts, nested logic, skip patterns, denominators, and response scales are not reliably interpreted.
-- No automatic semantic merge or funder submission is performed.
-- Do not use personal or sensitive client-level data.
-- No real user validation or product-market fit is established.
-
-## Reproduction
-
-From the full source distribution:
+The file `audit_crosswalk.py` is standard-library-only and can be run directly:
 
 ```bash
-python -m venv .venv
-# Windows: .venv\\Scripts\\activate
-# macOS/Linux: source .venv/bin/activate
-pip install -e .
-pip install pytest
-pytest -q
-python scripts/evaluate_synthetic.py
-python scripts/reproduce_harmony_one_to_one.py
-python scripts/exhaustive_harmony_one_to_one.py
+python audit_crosswalk.py crosswalk.csv --out audit-output
 ```
 
-The finite enumeration and Harmony reproduction isolate the upstream crosswalk-selection bookkeeping; they do not execute Harmony's full package, parser, embedding model, or API.
+Required CSV columns: `question1_id`, `question2_id`. Optional column: `match_score`.
 
-## Research artifacts
+It checks missing endpoints, self-pairs, duplicate unordered pairs, endpoint reuse under strict global one-to-one policy, and non-finite or out-of-range scores. For intentional many-to-many crosswalks, add `--allow-reused-endpoints`. The utility never modifies or repairs the source CSV. A non-zero exit code indicates at least one error-severity finding. Run regression tests with `pytest -q` from this directory.
 
-- [Competitive source audit](COMPETITIVE_AUDIT.md)
-- [Validation record](VALIDATION.md)
-- [Exhaustive finite result](benchmarks/harmony_one_to_one_exhaustive.json)
-- [Reproduction script](scripts/reproduce_harmony_one_to_one.py)
-- [Exhaustive script](scripts/exhaustive_harmony_one_to_one.py)
-- [Proposed minimal patch](patches/harmony-one-to-one-fix.patch)
+## Harmony one-to-one investigation
+
+See [COMPETITIVE_AUDIT.md](COMPETITIVE_AUDIT.md), [VALIDATION.md](VALIDATION.md), the [reproduction script](scripts/reproduce_harmony_one_to_one.py), the [finite enumeration](scripts/exhaustive_harmony_one_to_one.py), and the [recorded enumeration results](benchmarks/harmony_one_to_one_exhaustive.json).
+
+The finding is an isolated reproduction of selection bookkeeping at a pinned upstream commit. It does not execute Harmony's full package, parser, embedding model, or API. The proposed patch has not been submitted or approved upstream. Confirm the intended semantics with maintainers before considering submission.
+
+## Limits
+
+- Structural consistency is not semantic correctness.
+- The lexical candidate generator in the full local prototype is not validated; scores are not probabilities.
+- The 24-pair fixture is manually constructed and in-sample.
+- No real funder forms, real crosswalk exports, or external domain-expert reviews have yet validated product usefulness.
+- No user time savings, error reduction, or willingness to pay have been measured.
+- Do not use personal or sensitive client-level data.
 
 ## Provenance
 
 Inspected Harmony source commit: `7a621e1cfec0e7e08044a2301466ae22388da7f5`.
-Inspected file blob SHA: `74981421abcdfe6c3eefeaac701b33c6565a0321`.
+Inspected source file blob SHA: `74981421abcdfe6c3eefeaac701b33c6565a0321`.
 
-The patch has not been submitted to Harmony and has not been approved by its maintainers. The finding should be independently confirmed against the intended semantics before upstream submission.
+All recorded local tests and experiments were assistant-executed. They are not represented as the user's personal manual execution or independent external validation.
