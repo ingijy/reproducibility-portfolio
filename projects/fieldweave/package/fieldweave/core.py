@@ -224,17 +224,23 @@ def load_fields(path: str | Path) -> list[Field]:
             lines = [x.strip() for x in page.get_text("text").splitlines() if x.strip()]
             page_text = " ".join(lines)
             for i, line in enumerate(lines):
-                measure_match = measure_prefix.match(line)
+                measure_match = measure_code.match(line)
                 if measure_match:
+                    code, description = measure_match.group(1), measure_match.group(2).strip()
+                    next_index = i + 1
+                    if not description and next_index < len(lines):
+                        description = lines[next_index]
+                        next_index += 1
                     block = []
-                    for following in lines[i + 1:]:
-                        if measure_prefix.match(following) or following.strip().lower() == "measure":
+                    for following in lines[next_index:]:
+                        if measure_code.match(following) or following.strip().lower() == "measure":
                             break
                         block.append(following)
                         if len(block) >= 60:
                             break
+                    label = f"{code}. {description}".strip()
                     context = " ".join(block)
-                    item = _field(path, f"page {page_no}, {measure_match.group(1).strip().rstrip('.')}", line, context,
+                    item = _field(path, f"page {page_no}, {code}", label, context,
                                   assessment_stage=assessment_stage, respondent=respondent, age_group=age_group)
                     if item:
                         fields.append(item)
