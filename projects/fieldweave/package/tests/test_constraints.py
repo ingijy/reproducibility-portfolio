@@ -149,7 +149,7 @@ def test_each_rule_must_be_an_object(tmp_path):
     rules_path = tmp_path / "rules.json"
     rules_path.write_text('{"rules": ["not-a-rule"]}', encoding="utf-8")
     import pytest
-    with pytest.raises(ValueError, match="item in the rules array"):
+    with pytest.raises(ValueError, match="Every item"):
         audit_observations_csv(source, rules_path, tmp_path / "out")
 
 
