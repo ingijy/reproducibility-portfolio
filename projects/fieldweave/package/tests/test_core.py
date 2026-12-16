@@ -230,6 +230,7 @@ def test_epa_p2_label_first_multi_sheet_workbook_extraction(tmp_path):
     aggregate["C29"] = "Number of business facilities provided technical assistance."
     aggregate["C31"] = "Percentage of business facilities provided technical assistance that the grantee follows up with."
     aggregate["D12"] = "One-time Cost to Implement ($)"
+    aggregate["E12"] = "Annual Savings from P2 Action ($)"
     aggregate["F12"] = "Hazardous Material Input (lbs)"
     facility = workbook.create_sheet("Facility 1")
     facility["A26"] = "Recommended P2 Actions"
