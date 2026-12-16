@@ -101,3 +101,16 @@ GitHub Actions verification at package PR head `f6055f1bf9e1bca3721d08e4271ce656
 
 Workflow run: https://github.com/ingijy/reproducibility-portfolio/actions/runs/49762963475
 Portfolio cross-platform run: https://github.com/ingijy/reproducibility-portfolio/actions/runs/49762963539
+
+
+## FieldWeave v0.4.1 follow-up
+
+A boundary case was found in the new pairwise audit policy: an empty CSV with the required instrument-ID headers should be a valid empty crosswalk, but the initial implementation only inspected the first data row to determine available columns. The audit now accepts the CSV header schema separately from the row collection.
+
+Local assistant-executed checks:
+- `pytest -q`: 29 passed.
+- `python -m compileall -q fieldweave scripts`: passed.
+- Built `fieldweave-0.4.1-py3-none-any.whl`.
+- Regression added for an empty pairwise crosswalk with valid headers.
+
+The GitHub PR adds this regression and awaits CI. No existing non-empty behavior is intentionally changed.
