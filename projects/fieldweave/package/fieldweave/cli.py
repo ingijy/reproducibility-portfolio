@@ -3,6 +3,7 @@ import argparse
 from pathlib import Path
 from .audit import POLICIES, audit_csv
 from .core import compare, load_fields, write_outputs
+from .constraints import audit_observations_csv
 
 
 def main() -> int:
@@ -24,6 +25,11 @@ def main() -> int:
     audit_parser.add_argument("--policy", choices=POLICIES, required=True,
                               help="mapping cardinality contract; must be selected explicitly")
 
+    values_parser = sub.add_parser("audit-values", help="Check numeric observations against explicit subset rules")
+    values_parser.add_argument("input", type=Path, help="CSV with metric_id, period, group_key, value, unit")
+    values_parser.add_argument("--rules", type=Path, required=True, help="JSON file containing explicit subset rules")
+    values_parser.add_argument("--out", type=Path, default=Path("fieldweave-value-audit"))
+
     args = parser.parse_args()
     if args.command == "compare":
         if not 0 <= args.threshold <= 1:
@@ -35,6 +41,17 @@ def main() -> int:
         print(f"Outputs: {args.out.resolve()}/fields.json, matches.csv, matches.json, report.html")
         print("No fields were automatically merged. Review all candidates against original requirements.")
         return 0
+
+    if args.command == "audit-values":
+        try:
+            issues = audit_observations_csv(args.input, args.rules, args.out)
+        except (ValueError, OSError, json.JSONDecodeError) as exc:
+            parser.error(str(exc))
+        errors = sum(issue["severity"] == "error" for issue in issues)
+        warnings = sum(issue["severity"] == "warning" for issue in issues)
+        print(f"Checked {args.input}: {errors} error(s), {warnings} warning(s).")
+        print(f"Outputs: {args.out.resolve()}/audit.json, audit.csv")
+        return 1 if errors else 0
 
     try:
         issues = audit_csv(args.input, args.out, policy=args.policy)
