@@ -64,3 +64,14 @@ def test_duplicate_self_missing_and_invalid_score_are_reported():
     ])
     codes = {x["code"] for x in issues}
     assert {"self_pair", "duplicate_pair", "invalid_score", "missing_endpoint"} <= codes
+
+
+def test_per_instrument_pair_rejects_reuse_within_same_directional_pair():
+    rows = [
+        {"question1_id": "A1", "question2_id": "B1",
+         "question1_instrument_id": "A", "question2_instrument_id": "B"},
+        {"question1_id": "A2", "question2_id": "B1",
+         "question1_instrument_id": "A", "question2_instrument_id": "B"},
+    ]
+    issues = module.audit(rows, policy="per-instrument-pair")
+    assert any(x["code"] == "endpoint_reused" for x in issues)
