@@ -134,3 +134,37 @@ def test_instrument_identity_scope_must_be_consistent_across_file():
     ]
     issues = module.audit(rows, policy="global-one-to-one")
     assert any(x["code"] == "inconsistent_instrument_identity_scope" for x in issues)
+
+
+def test_cli_requires_explicit_policy(tmp_path):
+    import subprocess
+    import sys
+    source = tmp_path / "input.csv"
+    source.write_text("question1_id,question2_id\nA,B\n", encoding="utf-8")
+    result = subprocess.run(
+        [sys.executable, str(MODULE), str(source)],
+        capture_output=True, text=True
+    )
+    assert result.returncode == 2
+    assert "--policy" in result.stderr
+
+
+def test_cli_writes_audit_without_mutating_source(tmp_path):
+    import json
+    import subprocess
+    import sys
+    source = tmp_path / "input.csv"
+    original = "question1_id,question2_id,match_score\nA,B,0.9\nB,C,0.8\n"
+    source.write_text(original, encoding="utf-8")
+    out = tmp_path / "out"
+    result = subprocess.run(
+        [sys.executable, str(MODULE), str(source), "--policy", "global-one-to-one", "--out", str(out)],
+        capture_output=True, text=True
+    )
+    assert result.returncode == 1
+    assert source.read_text(encoding="utf-8") == original
+    payload = json.loads((out / "audit.json").read_text(encoding="utf-8"))
+    assert payload["policy"] == "global-one-to-one"
+    assert payload["issue_count"] == 1
+    assert payload["issues"][0]["code"] == "endpoint_reused"
+    assert (out / "audit.csv").exists()
