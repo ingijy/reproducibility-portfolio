@@ -90,6 +90,23 @@ def test_missing_counterpart_is_warning_not_assumed_zero():
     assert issues[0]["severity"] == "warning"
 
 
+def test_direct_api_rejects_non_object_rules():
+    import pytest
+    with pytest.raises(ValueError, match="Every rule"):
+        audit_subset_constraints([], ["not-a-rule"], columns={
+            "metric_id", "period", "group_key", "value", "unit"
+        })
+
+
+def test_rule_with_no_observations_fails_closed():
+    issues = audit_subset_constraints([], RULES, columns={
+        "metric_id", "period", "group_key", "value", "unit"
+    })
+    assert len(issues) == 1
+    assert issues[0]["code"] == "rule_metrics_not_observed"
+    assert issues[0]["severity"] == "error"
+
+
 def test_cli_writes_audit_and_preserves_input(tmp_path):
     source = tmp_path / "observations.csv"
     original = "metric_id,period,group_key,value,unit\nPM-8,2026-Q1,all,100,people\nPM-9,2026-Q1,all,120,people\n"
@@ -108,6 +125,32 @@ def test_cli_writes_audit_and_preserves_input(tmp_path):
     assert payload["error_count"] == 1
     assert payload["issues"][0]["code"] == "subset_exceeds_superset"
     assert (output / "audit.csv").exists()
+
+
+def test_rules_document_must_be_an_object(tmp_path):
+    source = tmp_path / "observations.csv"
+    source.write_text(
+        "metric_id,period,group_key,value,unit\nPM-8,2026-Q1,all,100,people\n",
+        encoding="utf-8",
+    )
+    rules_path = tmp_path / "rules.json"
+    rules_path.write_text("[]", encoding="utf-8")
+    import pytest
+    with pytest.raises(ValueError, match="JSON object"):
+        audit_observations_csv(source, rules_path, tmp_path / "out")
+
+
+def test_each_rule_must_be_an_object(tmp_path):
+    source = tmp_path / "observations.csv"
+    source.write_text(
+        "metric_id,period,group_key,value,unit\nPM-8,2026-Q1,all,100,people\n",
+        encoding="utf-8",
+    )
+    rules_path = tmp_path / "rules.json"
+    rules_path.write_text('{"rules": ["not-a-rule"]}', encoding="utf-8")
+    import pytest
+    with pytest.raises(ValueError, match="item in the rules array"):
+        audit_observations_csv(source, rules_path, tmp_path / "out")
 
 
 def test_csv_audit_uses_source_rule_provenance(tmp_path):

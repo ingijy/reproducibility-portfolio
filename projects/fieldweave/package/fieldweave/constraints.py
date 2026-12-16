@@ -33,6 +33,11 @@ def audit_subset_constraints(
     Decimal to avoid binary floating-point boundary errors. The input is never
     changed.
     """
+    if not isinstance(rules, list):
+        raise ValueError("Rules must be a list.")
+    if any(not isinstance(rule, dict) for rule in rules):
+        raise ValueError("Every rule must be an object.")
+
     rows = list(observations)
     available_columns = set(columns) if columns is not None else (set(rows[0]) if rows else set())
     missing = set(OBSERVATION_COLUMNS) - available_columns
@@ -108,6 +113,17 @@ def audit_subset_constraints(
             for key, obs in indexed.items() if key[0] == superset_metric
         }
 
+        if not subset_rows and not superset_rows:
+            issues.append({
+                "row": None, "severity": "error", "code": "rule_metrics_not_observed",
+                "metric_id": subset_metric, "period": "", "group_key": "",
+                "details": (
+                    f"Neither {subset_metric} nor {superset_metric} has a valid observation; "
+                    "the subset rule could not be evaluated."
+                ),
+            })
+            continue
+
         for (period, group), subset_obs in subset_rows.items():
             superset_obs = superset_rows.get((period, group))
             if superset_obs is None:
@@ -158,9 +174,13 @@ def audit_observations_csv(
         rows = list(reader)
 
     rules_document = json.loads(Path(rules_path).read_text(encoding="utf-8"))
+    if not isinstance(rules_document, dict):
+        raise ValueError("Rules file must contain a JSON object.")
     rules = rules_document.get("rules")
     if not isinstance(rules, list):
         raise ValueError("Rules file must contain a 'rules' array.")
+    if any(not isinstance(rule, dict) for rule in rules):
+        raise ValueError("Every item in the rules array must be a JSON object.")
 
     issues = audit_subset_constraints(rows, rules, columns=fieldnames)
     out = Path(output_dir)
