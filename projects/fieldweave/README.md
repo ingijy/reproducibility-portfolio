@@ -22,9 +22,9 @@ An explicit policy is mandatory: `--policy global-one-to-one`, `--policy per-ins
 
 ## Harmony one-to-one investigation
 
-See [COMPETITIVE_AUDIT.md](COMPETITIVE_AUDIT.md), [multi-instrument policy research](docs/MULTI_INSTRUMENT_POLICY_RESEARCH.md), [Harmony R threshold discrepancy](docs/HARMONY_R_THRESHOLD_DISCREPANCY.md), [VALIDATION.md](VALIDATION.md), the [reproduction script](scripts/reproduce_harmony_one_to_one.py), the [finite enumeration](scripts/exhaustive_harmony_one_to_one.py), and the [recorded enumeration results](benchmarks/harmony_one_to_one_exhaustive.json).
+See [COMPETITIVE_AUDIT.md](COMPETITIVE_AUDIT.md), [multi-instrument policy research](docs/MULTI_INSTRUMENT_POLICY_RESEARCH.md), [Harmony R threshold discrepancy](docs/HARMONY_R_THRESHOLD_DISCREPANCY.md), [actual R runtime test](r-tests/test_harmonydata_0_3_3.R), [VALIDATION.md](VALIDATION.md), the [reproduction script](scripts/reproduce_harmony_one_to_one.py), the [finite enumeration](scripts/exhaustive_harmony_one_to_one.py), and the [recorded enumeration results](benchmarks/harmony_one_to_one_exhaustive.json).
 
-The Python finding is an isolated reproduction of selection bookkeeping at a pinned upstream commit. The R port also has a source/documentation mismatch in signed-threshold handling. Neither finding has been runtime-verified in R; the full Harmony package, parser, embedding model, and API were not executed. The proposed patch has not been submitted upstream. Confirm the intended semantics with maintainers before considering submission.
+The Python finding is an isolated reproduction of selection bookkeeping at a pinned upstream commit. The R port also has a source/documentation mismatch in signed-threshold handling. The Harmony R 0.3.3 threshold and three-instrument one-to-one behaviors have now been reproduced against the actual CRAN package in R 4.4 CI, without calling its API or embedding model. The Python package itself has not been executed end-to-end. The proposed patch has not been submitted upstream. Confirm the intended one-to-one semantics with maintainers before considering submission.
 
 ## Limits
 
