@@ -18,7 +18,7 @@ python audit_crosswalk.py crosswalk.csv --out audit-output
 
 Required CSV columns: `question1_id`, `question2_id`. Optional column: `match_score`.
 
-It checks missing endpoints, self-pairs, duplicate unordered pairs, endpoint reuse under strict global one-to-one policy, and non-finite or out-of-range scores. For intentional many-to-many crosswalks, add `--allow-reused-endpoints`. The utility never modifies or repairs the source CSV. A non-zero exit code indicates at least one error-severity finding. Run regression tests with `pytest -q` from this directory.
+It checks missing endpoints, self-pairs, duplicate unordered pairs, endpoint reuse under the selected cardinality policy, and non-finite or out-of-range scores. Choose `--policy global-one-to-one`, `--policy per-instrument-pair` (requires instrument ID columns), or `--policy many-to-many`. The utility never modifies or repairs the source CSV. A non-zero exit code indicates at least one error-severity finding. Run regression tests with `pytest -q` from this directory.
 
 ## Harmony one-to-one investigation
 
