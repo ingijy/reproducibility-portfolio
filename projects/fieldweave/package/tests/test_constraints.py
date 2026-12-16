@@ -130,7 +130,7 @@ def test_cli_writes_audit_and_preserves_input(tmp_path):
 def test_rules_document_must_be_an_object(tmp_path):
     source = tmp_path / "observations.csv"
     source.write_text(
-        "metric_id,period,group_key,value,unit\\nPM-8,2026-Q1,all,100,people\\n",
+        "metric_id,period,group_key,value,unit\nPM-8,2026-Q1,all,100,people\n",
         encoding="utf-8",
     )
     rules_path = tmp_path / "rules.json"
@@ -143,7 +143,7 @@ def test_rules_document_must_be_an_object(tmp_path):
 def test_each_rule_must_be_an_object(tmp_path):
     source = tmp_path / "observations.csv"
     source.write_text(
-        "metric_id,period,group_key,value,unit\\nPM-8,2026-Q1,all,100,people\\n",
+        "metric_id,period,group_key,value,unit\nPM-8,2026-Q1,all,100,people\n",
         encoding="utf-8",
     )
     rules_path = tmp_path / "rules.json"
