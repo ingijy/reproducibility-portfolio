@@ -1,0 +1,16 @@
+{
+  "rules": [
+    {
+      "type": "subset",
+      "subset_metric": "PM-9",
+      "superset_metric": "PM-8",
+      "source": {
+        "publisher": "US Centers for Disease Control and Prevention",
+        "document": "PS23-0011 Performance Measures Guidance v2.0",
+        "page": 9,
+        "url": "https://www.reginfo.gov/public/do/DownloadDocument?objectID=159669401",
+        "note": "PM-9 is a subset of PM-8 and cannot exceed PM-8."
+      }
+    }
+  ]
+}
