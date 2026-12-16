@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fieldweave"
+version = "0.3.0"
+description = "Local-first, evidence-linked crosswalk quality assurance"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = ["openpyxl>=3.1", "pymupdf>=1.24", "python-docx>=1.1"]
+
+[project.scripts]
+fieldweave = "fieldweave.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["fieldweave*"]
+
+[tool.pytest.ini_options]
+addopts = "-q"
+testpaths = ["."]

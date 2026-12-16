@@ -1,0 +1,54 @@
+name: FieldWeave crosswalk audit
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "projects/fieldweave/**"
+      - ".github/workflows/fieldweave-audit.yml"
+  pull_request:
+    paths:
+      - "projects/fieldweave/**"
+      - ".github/workflows/fieldweave-audit.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit-tests:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: projects/fieldweave
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install --upgrade pip pytest
+      - run: pytest -q
+      - name: Reproduce bounded Harmony bookkeeping check
+        run: |
+          python -m pip install numpy
+          python scripts/reproduce_harmony_one_to_one.py
+          python scripts/exhaustive_harmony_one_to_one.py
+          python scripts/reproduce_harmony_r_threshold.py
+
+  harmony-r-runtime:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: "4.4"
+          use-public-rspm: true
+      - name: Install exact CRAN harmonydata 0.3.3
+        run: |
+          options(repos = c(CRAN = Sys.getenv("RSPM")))
+          install.packages(c("httr", "uuid", "base64enc", "jsonlite", "assertthat", "purrr"))
+          install.packages("https://cran.r-project.org/src/contrib/harmonydata_0.3.3.tar.gz",
+                           repos = NULL, type = "source", dependencies = FALSE)
+        shell: Rscript {0}
+      - name: Execute actual R crosswalk behavior tests
+        run: Rscript projects/fieldweave/r-tests/test_harmonydata_0_3_3.R
