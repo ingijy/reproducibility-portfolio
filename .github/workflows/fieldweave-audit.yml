@@ -71,3 +71,12 @@ jobs:
         run: pytest -q
       - name: Run real CLI comparison smoke test
         run: fieldweave compare examples/funder_a.csv examples/funder_b.csv --out /tmp/fieldweave-output
+      - name: Probe current official public reporting templates
+        run: python scripts/probe_public_templates.py
+      - name: Preserve source snapshots and extraction manifest
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fieldweave-public-template-probe
+          path: projects/fieldweave/package/public-template-probe/
+          if-no-files-found: warn
