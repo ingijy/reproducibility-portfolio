@@ -227,3 +227,33 @@ def test_csv_rows_with_missing_fields_are_rejected_instead_of_defaulting_group(t
     rules_path.write_text(json.dumps({"rules": RULES}), encoding="utf-8")
     with pytest.raises(ValueError, match="row 2 has fewer fields"):
         audit_observations_csv(source, rules_path, tmp_path / "out")
+
+
+def test_duplicate_top_level_rules_json_keys_are_rejected(tmp_path):
+    import pytest
+    source = tmp_path / "observations.csv"
+    source.write_text(
+        "metric_id,period,group_key,value,unit\\nPM-8,2026-Q1,all,100,people\\nPM-9,2026-Q1,all,60,people\\n",
+        encoding="utf-8",
+    )
+    rules_path = tmp_path / "rules.json"
+    rules_path.write_text('{"rules": [], "rules": ' + json.dumps(RULES) + '}', encoding="utf-8")
+    with pytest.raises(ValueError, match="duplicate object key 'rules'"):
+        audit_observations_csv(source, rules_path, tmp_path / "out")
+
+
+def test_duplicate_nested_subset_metric_json_keys_are_rejected(tmp_path):
+    import pytest
+    source = tmp_path / "observations.csv"
+    source.write_text(
+        "metric_id,period,group_key,value,unit\\nPM-8,2026-Q1,all,100,people\\nPM-9,2026-Q1,all,60,people\\n",
+        encoding="utf-8",
+    )
+    rules_path = tmp_path / "rules.json"
+    rules_path.write_text(
+        '{"rules": [{"type": "subset", "subset_metric": "PM-9", '
+        '"subset_metric": "PM-10", "superset_metric": "PM-8"}]}',
+        encoding="utf-8",
+    )
+    with pytest.raises(ValueError, match="duplicate object key 'subset_metric'"):
+        audit_observations_csv(source, rules_path, tmp_path / "out")
