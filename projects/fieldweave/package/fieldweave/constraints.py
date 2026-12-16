@@ -170,6 +170,11 @@ def audit_observations_csv(
     with source.open(newline="", encoding="utf-8-sig") as handle:
         reader = csv.DictReader(handle)
         fieldnames = reader.fieldnames or []
+        if len(fieldnames) != len(set(fieldnames)):
+            duplicates = sorted({name for name in fieldnames if fieldnames.count(name) > 1})
+            raise ValueError(
+                "Observation CSV contains duplicate column names: " + ", ".join(repr(name) for name in duplicates)
+            )
         missing = set(OBSERVATION_COLUMNS) - set(fieldnames)
         if missing:
             raise ValueError("Missing observation columns: " + ", ".join(sorted(missing)))
