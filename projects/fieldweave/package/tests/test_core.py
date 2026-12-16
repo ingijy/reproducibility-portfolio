@@ -152,30 +152,49 @@ def test_pdf_form_stage_metadata_blocks_direct_equivalence(tmp_path):
     assert any("assessment stage differs" in conflict for conflict in pairs[0]["conflicts"])
 
 
-def test_cdc_pm8_unique_people_vs_pm12_repeat_test_events():
-    # Source: CDC PS23-0011 Performance Measures Guidance v2.0, pages 8-9.
-    # PM-8: unique people receiving any sexual health service in the period.
-    # PM-12: when a person has multiple tests, count that person each time tested.
+def test_cdc_pm8_and_pm12_have_different_and_mixed_counting_scopes():
+    # Source: CDC PS23-0011 Performance Measures Guidance v2.0, pages 8-11.
+    # PM-8 counts unique people receiving any sexual health service.
+    # PM-12 contains both a repeat-test event count and a unique-person summary table.
     pm8 = Field(
         "CDC PS23-0011", "PM-8", "Number of persons provided sexual health services",
         context="Count total and disaggregated UNIQUE people who received ANY sexual health services at the clinic in the specified reporting period.",
     )
     pm12 = Field(
         "CDC PS23-0011", "PM-12", "Number of persons tested for HIV and STIs",
-        context="For multiple tests and diagnoses for the same infection, count the person each time they are tested and diagnosed in the same reporting period.",
+        context=("For multiple tests and diagnoses for the same infection, count the person each time they are tested "
+                 "and diagnosed in the same reporting period. Table B4b refers to the number of unique persons tested; "
+                 "for multiple diagnosis for the same infection, count the person once in the reporting period."),
+    )
+    pm12_events = Field(
+        "CDC PS23-0011", "PM-12 symptom/anatomic-site component",
+        "PM-12 stratification by symptom status and anatomic site",
+        context=("Stratification by symptom status and anatomic sites refers to the number of tests. "
+                 "For multiple tests and diagnoses for the same infection, count the person each time they are tested."),
+    )
+    pm12_unique = Field(
+        "CDC PS23-0011", "PM-12 Table B4b component",
+        "PM-12 Table B4b unique persons tested and diagnosed",
+        context=("This table refers to the number of unique persons tested in the same reporting period. "
+                 "For multiple diagnoses for the same infection, count the person once in the reporting period."),
     )
     from fieldweave.core import review_pairs
-    # The generic candidate generator does not propose this low-lexical-overlap pair.
-    # When a reviewer or another tool proposes it, explicit pair review catches the
-    # incompatible counting bases without relying on a lexical threshold.
     assert compare([pm8], [pm12]) == []
-    pairs = review_pairs([(pm8, pm12)])
-    assert len(pairs) == 1
     assert pm8.counting_basis == "unique_people"
-    assert pm12.counting_basis == "events"
-    assert any("counting basis differs" in item for item in pairs[0]["conflicts"])
-    assert pairs[0]["suggestion"] == "review_conflict"
-    assert pairs[0]["automatic_merge"] is False
+    assert pm12.counting_basis == "mixed_context"
+    assert pm12_events.counting_basis == "events"
+    assert pm12_unique.counting_basis == "unique_people"
+
+    aggregate_review = review_pairs([(pm8, pm12)])[0]
+    assert any("context-dependent" in item for item in aggregate_review["conflicts"])
+
+    event_review = review_pairs([(pm8, pm12_events)])[0]
+    assert any("counting basis differs" in item for item in event_review["conflicts"])
+
+    unique_review = review_pairs([(pm8, pm12_unique)])[0]
+    assert not any("counting basis" in item for item in unique_review["conflicts"])
+    assert all(item["automatic_merge"] is False for item in
+               (aggregate_review, event_review, unique_review))
 
 
 def test_counting_basis_unknown_is_not_guessed():
