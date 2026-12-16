@@ -76,7 +76,7 @@ jobs:
       - name: Install built wheel and verify installed package
         run: |
           python -m pip install --force-reinstall dist/*.whl
-          python -c "import fieldweave; print('Installed FieldWeave', fieldweave.__version__); assert fieldweave.__version__ == '0.5.0'"
+          python -c "import fieldweave; print('Installed FieldWeave', fieldweave.__version__); assert fieldweave.__version__ == '0.6.0'"
       - name: Run real CLI comparison smoke test
         run: fieldweave compare examples/funder_a.csv examples/funder_b.csv --out /tmp/fieldweave-output
       - name: Validate source-backed CDC subset example
