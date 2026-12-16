@@ -6,31 +6,46 @@ Execution: assistant-run; local runs and GitHub Actions are distinguished below.
 
 ## Crosswalk audit policies
 
-The standalone standard-library CLI supports three explicit policies:
-- `global-one-to-one`: endpoint can occur in at most one pair overall.
-- `per-instrument-pair`: endpoint can occur once per counterpart instrument; instrument ID columns are mandatory.
+The standalone standard-library CLI requires an explicit policy:
+- `global-one-to-one`: each instrument-scoped variable can occur in at most one pair overall.
+- `per-instrument-pair`: each variable can occur once per counterpart instrument; both instrument ID columns are mandatory.
 - `many-to-many`: endpoint reuse is allowed.
 
-Regression tests cover global endpoint reuse, intentional many-to-many reuse, pairwise reuse across different instrument pairs, duplicate pair detection, self-pairs, missing endpoints, invalid scores, and refusal to silently weaken pairwise mode when instrument IDs are absent.
+Regression tests cover global endpoint reuse, intentional many-to-many reuse, pairwise reuse across different instrument pairs, reuse within a pair, missing instrument IDs, duplicate pairs, self-pairs, missing endpoints, invalid scores, instrument-scoped identity, and refusal to silently choose a default policy.
 
-## Recorded checks
+## Latest GitHub Actions verification
 
-| Check | Result |
-|---|---|
-| Earlier FieldWeave prototype suite | 18 passed (v0.3.0 local record) |
-| Standalone audit utility initial suite | 3 passed (earlier commit) |
-| Updated policy-specific suite | Pending GitHub Actions for current PR head |
-| Harmony isolated reproduction | Expected endpoint reuse reproduced; global-set control unique |
-| Exhaustive strict-weight enumeration | 4/6 (3 nodes), 440/720 (4 nodes) violations under inspected role-specific logic; zero under global-set control |
-| Wheel build | Earlier v0.3.0 build succeeded using pip wheel |
+PR #1 head: `302e6ab51de2274fb2ac30809fd516458665ff5b`
+PR: https://github.com/ingijy/reproducibility-portfolio/pull/1
 
-The 24-pair semantic benchmark is manually constructed and in-sample. It is useful for regression testing but does not establish general field-matching accuracy.
+- FieldWeave crosswalk audit: SUCCESS — https://github.com/ingijy/reproducibility-portfolio/actions/runs/49757844804
+  - Python 3.12, Ubuntu.
+  - 10 pytest tests passed.
+  - Pinned-source Harmony reproduction, equal-score tie reproduction, and exhaustive finite enumeration completed successfully.
+- Existing reproducibility portfolio verification: SUCCESS — https://github.com/ingijy/reproducibility-portfolio/actions/runs/49757844817
+  - Python 3.12 Ubuntu job passed.
+  - Python 3.12 Windows job passed.
 
-The exhaustive Harmony check covers all strict edge-weight orderings for complete undirected graphs of 3 and 4 nodes. It does not cover tied weights, arbitrary sparse graphs, the complete Harmony runtime, or real-world occurrence rates.
+An earlier CI run correctly caught one stale test that still relied on the removed implicit global policy default. The test was changed to pass the policy explicitly, and the latest FieldWeave run passed. This is recorded as a useful regression caught by CI, not hidden.
 
-## Environment limitation
+## Bounded Harmony reproduction
 
-A direct `git clone` attempt from this execution environment failed because outbound DNS/network access to github.com was unavailable. Source inspection therefore used the connected GitHub repository tool. The full Harmony package and its upstream tests were not executed in this environment.
+Inspected source:
+- Repository: https://github.com/harmonydata/harmony
+- Commit: `7a621e1cfec0e7e08044a2301466ae22388da7f5`
+- File blob SHA: `74981421abcdfe6c3eefeaac701b33c6565a0321`
+
+The isolated bookkeeping reproduction selects two pairs that reuse an endpoint under the role-specific-set logic; the global-set control prevents endpoint reuse. The equal-weight tie case also reproduces endpoint reuse.
+
+The exhaustive check covers all strict edge-weight orderings for complete undirected graphs with 3 and 4 nodes. It reports 4/6 and 440/720 violations in these bounded synthetic spaces, respectively, and zero under the global-set control. These proportions are not real-world incidence estimates.
+
+The full Harmony package, parser, embedding model, API, and upstream test suite were not executed. An outbound `git clone` attempt failed because this environment could not resolve github.com; source inspection used the connected GitHub repository tool instead.
+
+## Earlier prototype checks
+
+The full local FieldWeave v0.3.0 prototype previously recorded 18 passing tests and a successful wheel build. Those checks are separate from the current 10-test standalone audit suite.
+
+The 24-pair semantic candidate benchmark is manually constructed and in-sample. Its reported retrieval precision and recall do not establish general semantic matching accuracy.
 
 ## Product claims not established
 
