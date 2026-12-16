@@ -133,7 +133,7 @@ def test_percent_and_currency_symbols_are_detected():
 
 
 def test_pdf_form_stage_metadata_blocks_direct_equivalence(tmp_path):
-    import fitz
+    import pymupdf as fitz
     def make_form(path, stage):
         document = fitz.open()
         page = document.new_page()
