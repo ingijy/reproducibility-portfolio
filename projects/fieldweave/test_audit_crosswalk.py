@@ -7,20 +7,52 @@ module = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(module)
 
 
-def test_strict_one_to_one_detects_endpoint_reuse():
+def test_global_policy_detects_endpoint_reuse():
     issues = module.audit([
         {"question1_id": "A", "question2_id": "B", "match_score": "0.95"},
         {"question1_id": "B", "question2_id": "C", "match_score": "0.90"},
-    ])
+    ], policy="global-one-to-one")
     assert sum(x["code"] == "endpoint_reused" for x in issues) == 1
 
 
-def test_many_to_many_mode_allows_reuse():
+def test_many_to_many_policy_allows_reuse():
     issues = module.audit([
         {"question1_id": "A", "question2_id": "B"},
         {"question1_id": "B", "question2_id": "C"},
-    ], strict=False)
+    ], policy="many-to-many")
     assert not any(x["code"] == "endpoint_reused" for x in issues)
+
+
+def test_per_instrument_pair_allows_same_variable_across_different_pairs():
+    rows = [
+        {"question1_id": "A1", "question2_id": "B1",
+         "question1_instrument_id": "A", "question2_instrument_id": "B"},
+        {"question1_id": "B1", "question2_id": "C1",
+         "question1_instrument_id": "B", "question2_instrument_id": "C"},
+    ]
+    issues = module.audit(rows, policy="per-instrument-pair")
+    assert not any(x["code"] == "endpoint_reused" for x in issues)
+
+
+def test_per_instrument_pair_detects_reuse_within_same_pair():
+    rows = [
+        {"question1_id": "A1", "question2_id": "B1",
+         "question1_instrument_id": "A", "question2_instrument_id": "B"},
+        {"question1_id": "A1", "question2_id": "B2",
+         "question1_instrument_id": "A", "question2_instrument_id": "B"},
+    ]
+    issues = module.audit(rows, policy="per-instrument-pair")
+    assert any(x["code"] == "endpoint_reused" for x in issues)
+
+
+def test_per_instrument_pair_requires_instrument_ids():
+    try:
+        module.audit([{"question1_id": "A", "question2_id": "B"}],
+                     policy="per-instrument-pair")
+    except ValueError as exc:
+        assert "question1_instrument_id" in str(exc)
+    else:
+        raise AssertionError("missing instrument IDs must not silently weaken policy")
 
 
 def test_duplicate_self_missing_and_invalid_score_are_reported():
