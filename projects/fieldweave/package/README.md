@@ -44,7 +44,7 @@ Use explicit, source-cited rules to check values in an exported reporting datase
 fieldweave audit-values examples/cdc_observations_valid.csv --rules examples/cdc_subset_rules.json --out audit
 ```
 
-The input CSV must include `metric_id`, `period`, `group_key`, `value`, and `unit`. Comparisons are made only for aligned period and group keys. Missing counterpart values are warnings, never assumed zeros. A rule can be inspected in `docs/SUBSET_CONSTRAINTS.md`.
+The input CSV must include `metric_id`, `period`, `group_key`, `value`, and `unit`. Comparisons are made only for aligned period and group keys. Missing counterpart values are warnings, never assumed zeros. A rule can be inspected in `../docs/SUBSET_CONSTRAINTS.md`.
 
 ## Tests
 
