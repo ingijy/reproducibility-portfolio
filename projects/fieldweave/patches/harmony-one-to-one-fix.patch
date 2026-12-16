@@ -1,0 +1,17 @@
+--- a/src/harmony/matching/generate_crosswalk_table.py
++++ b/src/harmony/matching/generate_crosswalk_table.py
+@@
+-    is_used_x = set()
+-    is_used_y = set()
++    # A question may appear on either side of a pair as the instrument index
++    # changes. Track all endpoints in one set to enforce global one-to-one use.
++    is_used = set()
+     for (question_2_idx, question_1_idx), sim in sorted(coord_to_sim.items(), key=operator.itemgetter(1), reverse=True):
+-        if question_1_idx not in is_used_x and question_2_idx not in is_used_y and (
++        if question_1_idx not in is_used and question_2_idx not in is_used and (
+@@
+             if is_enforce_one_to_one:
+-                is_used_x.add(question_1_idx)
+-                is_used_y.add(question_2_idx)
++                is_used.add(question_1_idx)
++                is_used.add(question_2_idx)
