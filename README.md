@@ -6,6 +6,10 @@ Public work by **Anatole Zhou** on software testing, HAR replay, and research re
 
 Implementation, analysis, and documentation use substantial AI assistance. AI-executed checks are identified explicitly and are not presented as Anatole's personal manual reproductions.
 
+## Repository map
+
+- [Public repository ecosystem review](docs/REPOSITORY_ECOSYSTEM_REVIEW.md): project roles, cross-repository gaps, evidence standards, and prioritized improvements.
+
 ## Start here
 
 - [Python property-based testing study](studies/python-pbt/README.md): exact inputs, commands, and a bounded public-data reanalysis.
