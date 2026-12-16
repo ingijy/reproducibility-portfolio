@@ -248,3 +248,42 @@ The final merged-code workflow [run #110](https://github.com/ingijy/reproducibil
 These fixes establish fail-closed behavior for the tested empty/malformed configuration cases. They do not establish that every rule is scientifically appropriate, that source metric identifiers are semantically correct, or that real reporting datasets are complete. One-sided missing counterparts remain warnings rather than assumed zeros. Decimal arithmetic, period/group alignment, unit matching, and the source-cited CDC subset rule are unchanged.
 
 Both changes are merged into `main`. No new scientific finding, product-market-fit claim, or external user adoption is implied by these software-quality fixes.
+
+
+## FieldWeave v0.6.0 — 2026-12-17 input-integrity follow-up
+
+Three additional fail-closed cases were found by inspecting how Python's standard parsers handle ambiguous input. The package version and valid-input comparison semantics remain unchanged.
+
+### PR #11 — duplicate CSV header names
+
+[PR #11](https://github.com/ingijy/reproducibility-portfolio/pull/11) rejects duplicate observation CSV headers before DictReader can collapse same-named columns into one dictionary key. Regression cases cover duplicate required (value) and optional (notes) columns.
+
+Merged commit: 1e78ac66df825994d502f212938c8062639ae80d.
+
+### PR #12 — short and overlong CSV rows
+
+[PR #12](https://github.com/ingijy/reproducibility-portfolio/pull/12) rejects rows whose number of cells differs from the header. Extra cells can no longer be silently discarded, and missing trailing cells can no longer be mistaken for explicitly blank values (including the documented blank group_key → all convention).
+
+Merged commit: cd14bbca31cbce40156a61120c69e661cdc496d4.
+
+### PR #13 — duplicate JSON object keys
+
+[PR #13](https://github.com/ingijy/reproducibility-portfolio/pull/13) parses rule documents with an object-pairs hook and rejects duplicate keys at every nesting level. Regression cases cover duplicate top-level rules and nested subset_metric keys.
+
+Merged commit: 208be84a8a01ca5df3f800bd60ca082322bbc952.
+
+Together, PRs #11–#13 add six regression tests. The previous fully recorded package-suite baseline was 45 tests (PR #9); the resulting source suite is expected to contain 51 tests. This 51-test total is an expectation from the test additions, not a test result claimed for these commits.
+
+### CI evidence correction
+
+The workflow runs associated with the subsequent commits #322, #327 and #332 were named Reproduce public-data study and executed studies/python-pbt/run_checks.py. They are not FieldWeave package test runs and must not be cited as validation of PRs #11–#13.
+
+### Dedicated package CI
+
+[PR #14](https://github.com/ingijy/reproducibility-portfolio/pull/14) added .github/workflows/fieldweave-package.yml, a path-filtered matrix for Ubuntu 24.04 and Windows 2022 with Python 3.10 and 3.12. It runs the complete package suite, builds a wheel, installs the wheel, and smoke-tests compare plus valid/invalid subset CLI exit codes.
+
+[PR #15](https://github.com/ingijy/reproducibility-portfolio/pull/15) corrected the wheel smoke test to run outside the source checkout and explicitly assert that the imported module comes from site-packages; otherwise the checkout itself could shadow the installed wheel.
+
+Merged commits: 7c7e55f4900daa70a6de0cffab9e458c026c3fe3 and d6b955dcad632a5dd02b04cfc88f12f8df15fd7a.
+
+Status at this record: the dedicated workflow is present on main, but I have not obtained a corresponding run for its four-job matrix. The package tests, wheel-install isolation and CLI smoke tests therefore remain pending hosted verification. Do not interpret the unrelated PBT workflow runs as substitutes. The first dedicated run should be checked before claiming the new matrix is operational.
