@@ -55,6 +55,10 @@ def _metadata(label: str, context: str, options: str) -> tuple[str, str]:
         (r"(?:\bdollars?\b|\busd\b|\$)", "currency"),
         (r"\b(hours?|hrs?)\b", "hours"),
         (r"\b(days?)\b", "days"),
+        (r"\b(lbs?|pounds?)\b", "pounds"),
+        (r"\b(gallons?|gal)\b", "gallons"),
+        (r"\b(mtco2e|metric tons? of co2e)\b", "tons_co2e"),
+        (r"\b(metric tons?|tons?)\b", "tons"),
         (r"\b(people|persons|individuals|clients|participants)\b", "people"),
         (r"\b(times|visits|sessions|encounters)\b", "count"),
     ]
@@ -142,39 +146,10 @@ def _is_metric_label(value: str) -> bool:
     metric_terms = (
         "number of", "percentage of", "percent of", "total ", "annual savings", "one-time cost",
         "hazardous", "air emissions", "water pollution", "water use", "mtco2e", "business facilities",
-        "amount of", "rate of", "annual reduction", "annual emission", "annual water",
+        "amount of", "rate of", "annual reduction", "annual reductions", "annual emission", "annual water",
     )
     return any(term in text for term in metric_terms)
 
-
-def _load_epa_p2_workbook(path: Path, workbook) -> list[Field]:
-    """Read the EPA P2 grant workbook's label-first, multi-sheet form layout."""
-    from openpyxl.utils import get_column_letter
-
-    selected = []
-    if "Aggregate Results" in workbook.sheetnames:
-        selected.append(workbook["Aggregate Results"])
-    facility_sheets = [name for name in workbook.sheetnames if re.fullmatch(r"Facility \\d+", name)]
-    if facility_sheets:
-        selected.append(workbook[facility_sheets[0]])
-
-    fields: list[Field] = []
-    for sheet in selected:
-        for row in sheet.iter_rows(values_only=True):
-            row_text = [_clean(value) for value in row]
-            for column_index, value in enumerate(row, 1):
-                label = _clean(value)
-                if not label or not _is_metric_label(label):
-                    continue
-                context = " ".join(
-                    other for idx, other in enumerate(row_text, 1)
-                    if idx != column_index and other and not _is_metric_label(other)
-                )
-                locator = f"{sheet.title}!{get_column_letter(column_index)}{sheet._current_row if hasattr(sheet, '_current_row') else ''}"
-                # Read-only row iteration does not expose row numbers on tuple values;
-                # the explicit row counter below is applied in the replacement loop.
-                fields.append(_field(path, locator, label, context))
-    return [field for field in fields if field is not None]
 
 def load_fields(path: str | Path) -> list[Field]:
     path = Path(path)
@@ -197,7 +172,7 @@ def load_fields(path: str | Path) -> list[Field]:
         from openpyxl import load_workbook
         from openpyxl.utils import get_column_letter
         wb = load_workbook(path, read_only=True, data_only=True)
-        facility_sheets = [name for name in wb.sheetnames if re.fullmatch(r"Facility \\d+", name)]
+        facility_sheets = [name for name in wb.sheetnames if re.fullmatch(r"Facility \d+", name)]
         if "Aggregate Results" in wb.sheetnames and facility_sheets:
             selected = [wb["Aggregate Results"], wb[facility_sheets[0]]]
             for ws in selected:
