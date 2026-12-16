@@ -11,24 +11,32 @@ The standalone standard-library CLI requires an explicit policy:
 - `per-instrument-pair`: each variable can occur once per counterpart instrument; both instrument ID columns are mandatory.
 - `many-to-many`: endpoint reuse is allowed.
 
-Regression tests cover global endpoint reuse, intentional many-to-many reuse, pairwise reuse across different instrument pairs, reuse within a pair, missing instrument IDs, duplicate pairs, self-pairs, missing endpoints, invalid scores, instrument-scoped identity, and refusal to silently choose a default policy.
+Regression tests cover global endpoint reuse, intentional many-to-many reuse, pairwise reuse across different instrument pairs, reuse within a pair, missing instrument IDs, duplicate pairs, self-pairs, missing endpoints, invalid scores, instrument-scoped identity, reversed pair orientation, consistent instrument identity scope, mandatory policy selection, CLI exit codes, output generation, and source-file non-mutation.
 
-## Latest GitHub Actions verification
+## Actual Harmony R 0.3.3 runtime verification
 
-PR #1 head: `302e6ab51de2274fb2ac30809fd516458665ff5b`
-PR: https://github.com/ingijy/reproducibility-portfolio/pull/1
+The exact CRAN source tarball `harmonydata_0.3.3.tar.gz` was installed in R 4.4 on GitHub Actions. The tests call the actual exported package functions with controlled inputs; no external Harmony API or embedding model is used.
 
-- FieldWeave crosswalk audit: SUCCESS — https://github.com/ingijy/reproducibility-portfolio/actions/runs/49757844804
-  - Python 3.12, Ubuntu.
-  - 10 pytest tests passed.
-  - Pinned-source Harmony reproduction, equal-score tie reproduction, and exhaustive finite enumeration completed successfully.
-- Existing reproducibility portfolio verification: SUCCESS — https://github.com/ingijy/reproducibility-portfolio/actions/runs/49757844817
-  - Python 3.12 Ubuntu job passed.
-  - Python 3.12 Windows job passed.
+Run: https://github.com/ingijy/reproducibility-portfolio/actions/runs/49760679299
 
-An earlier CI run correctly caught one stale test that still relied on the removed implicit global policy default. The test was changed to pass the policy explicitly, and the latest FieldWeave run passed. This is recorded as a useful regression caught by CI, not hidden.
+Observed runtime results:
+- Negative similarity -0.80 at threshold 0.60 was excluded.
+- Positive similarity exactly +0.60 at threshold 0.60 was excluded.
+- Positive similarity +0.80 at threshold 0.60 was included.
+- With three one-question instruments and `is_enforce_one_to_one=TRUE`, the package returned two pairs, A_1–B_1 and B_1–C_1, reusing B_1.
 
-## Bounded Harmony reproduction
+The R runtime characterization job passed. This confirms the installed CRAN 0.3.3 runtime exhibits the source-level behaviors. It does not settle whether the one-to-one flag was intended to mean global uniqueness or per-instrument-pair uniqueness; maintainers must confirm the contract.
+
+## Python and R CI
+
+At PR code-verification head `2fea13d5bc36e730963b7e5847e9327b2553e00b`:
+- Python crosswalk audit job passed.
+- Actual Harmony R 0.3.3 runtime job passed.
+- Earlier portfolio verification passed on Python 3.12 Ubuntu and Windows.
+
+The current audit code has since gained additional CLI and identity-scope regression tests; a fresh CI run is required for the latest head.
+
+## Bounded Python Harmony reproduction
 
 Inspected source:
 - Repository: https://github.com/harmonydata/harmony
@@ -38,14 +46,6 @@ Inspected source:
 The isolated bookkeeping reproduction selects two pairs that reuse an endpoint under the role-specific-set logic; the global-set control prevents endpoint reuse. The equal-weight tie case also reproduces endpoint reuse.
 
 The exhaustive check covers all strict edge-weight orderings for complete undirected graphs with 3 and 4 nodes. It reports 4/6 and 440/720 violations in these bounded synthetic spaces, respectively, and zero under the global-set control. These proportions are not real-world incidence estimates.
-
-The full Harmony package, parser, embedding model, API, and upstream test suite were not executed. An outbound `git clone` attempt failed because this environment could not resolve github.com; source inspection used the connected GitHub repository tool instead.
-
-## Earlier prototype checks
-
-The full local FieldWeave v0.3.0 prototype previously recorded 18 passing tests and a successful wheel build. Those checks are separate from the current 10-test standalone audit suite.
-
-The 24-pair semantic candidate benchmark is manually constructed and in-sample. Its reported retrieval precision and recall do not establish general semantic matching accuracy.
 
 ## Product claims not established
 
@@ -58,25 +58,3 @@ The 24-pair semantic candidate benchmark is manually constructed and in-sample. 
 ## Reproduction caution
 
 All test results were executed by the assistant or GitHub Actions, not as the user's personal manual reproductions.
-
-
-## Harmony R 0.3.3 threshold source audit
-
-Inspected CRAN package metadata:
-- Package version: `harmonydata 0.3.3`
-- Publication date in DESCRIPTION: 2026-12-12
-- DESCRIPTION blob SHA: `9ae0b95d278b5d4d0cffd6b418e85a78bc2e4db8`
-- R implementation blob SHA: `6aad52c46c3cb2d1a30fbaa917c353f9e3038cc6`
-
-The R Rd documentation states the threshold applies to the absolute match value, but the inspected source compares the raw signed score with `>`. The Python implementation uses absolute values and `>=`. A source-level truth table and three pytest regressions cover negative similarity and the exact-threshold boundary. This is not an R runtime test.
-
-## Latest verification after R threshold addition
-
-PR head at code verification: `769127a9856f7f0751f4b2c58f3044edf47bf5c3`
-- FieldWeave CI: SUCCESS — https://github.com/ingijy/reproducibility-portfolio/actions/runs/49758353881
-  - 13 pytest tests passed.
-  - Python one-to-one reproduction, equal-score tie case, exhaustive enumeration, and R threshold truth-table script completed successfully.
-- Existing portfolio CI: SUCCESS — https://github.com/ingijy/reproducibility-portfolio/actions/runs/49758353809
-  - Ubuntu and Windows verification jobs both passed.
-
-These are CI and source-mirror results. The R package was not executed because R is unavailable. Maintainer review is still needed before treating either candidate issue as an upstream-confirmed defect.
