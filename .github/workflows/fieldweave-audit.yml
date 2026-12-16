@@ -46,8 +46,9 @@ jobs:
       - name: Install exact CRAN harmonydata 0.3.3
         run: |
           options(repos = c(CRAN = "https://cloud.r-project.org"))
+          install.packages(c("httr", "uuid", "base64enc", "jsonlite", "assertthat", "purrr"))
           install.packages("https://cran.r-project.org/src/contrib/harmonydata_0.3.3.tar.gz",
-                           repos = NULL, type = "source", dependencies = TRUE)
+                           repos = NULL, type = "source", dependencies = FALSE)
         shell: Rscript {0}
       - name: Execute actual R crosswalk behavior tests
         run: Rscript projects/fieldweave/r-tests/test_harmonydata_0_3_3.R
