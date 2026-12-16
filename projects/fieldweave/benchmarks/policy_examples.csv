@@ -1,0 +1,3 @@
+question1_id,question2_id,question1_instrument_id,question2_instrument_id,match_score,case
+A1,B1,A,B,0.95,shared-variable-cross-instrument
+B1,C1,B,C,0.90,shared-variable-cross-instrument
