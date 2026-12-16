@@ -243,6 +243,13 @@ def test_epa_p2_label_first_multi_sheet_workbook_extraction(tmp_path):
     assert "Hazardous Material Input (lbs)" in labels
     assert any(field.locator == "Aggregate Results!C29" for field in fields)
     assert any(field.unit == "pounds" for field in fields)
+    assert not any(field.label in {
+        "Facility Information (Only business facilities)",
+        "TOTAL IMPLEMENTED",
+        "TOTAL IMPLEMENTED 2025",
+    } for field in fields)
+    savings = next(field for field in fields if field.label == "Annual Savings from P2 Action ($)")
+    assert savings.unit == "currency"
 
 
 def test_environmental_reporting_units_are_preserved():
