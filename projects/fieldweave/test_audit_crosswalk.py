@@ -75,3 +75,21 @@ def test_per_instrument_pair_rejects_reuse_within_same_directional_pair():
     ]
     issues = module.audit(rows, policy="per-instrument-pair")
     assert any(x["code"] == "endpoint_reused" for x in issues)
+
+
+def test_same_question_number_in_different_instruments_is_not_a_self_pair():
+    issues = module.audit([
+        {"question1_id": "1", "question2_id": "1",
+         "question1_instrument_id": "instrument-A", "question2_instrument_id": "instrument-B"}
+    ], policy="global-one-to-one")
+    assert not any(x["code"] == "self_pair" for x in issues)
+
+
+def test_same_question_number_in_different_instruments_are_distinct_endpoints():
+    issues = module.audit([
+        {"question1_id": "1", "question2_id": "2",
+         "question1_instrument_id": "instrument-A", "question2_instrument_id": "instrument-B"},
+        {"question1_id": "1", "question2_id": "3",
+         "question1_instrument_id": "instrument-C", "question2_instrument_id": "instrument-D"},
+    ], policy="global-one-to-one")
+    assert not any(x["code"] == "endpoint_reused" for x in issues)
