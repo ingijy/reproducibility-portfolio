@@ -183,3 +183,41 @@ All jobs passed:
 Wheel SHA-256: `5832bfb91cc4aeb877a68211c0a2d61c97f715c48a782ea2a08a6baef40683f8`.
 
 The wheel is also preserved as a GitHub Actions artifact named `fieldweave-v0.5.0-wheel` for this workflow run.
+
+
+## FieldWeave v0.6.0: source-cited numeric subset validation
+
+GitHub Actions run: https://github.com/ingijy/reproducibility-portfolio/actions/runs/49773973982
+
+All three jobs passed:
+- Package regression suite: 40 passed.
+- Built and installed FieldWeave 0.6.0 wheel; runtime version assertion passed.
+- Existing compare CLI smoke test passed.
+- CDC PM-9 <= PM-8 valid observations returned 0 errors and 0 warnings.
+- Deliberately invalid PM-9 > PM-8 observations returned 1 error and non-zero CLI status.
+- Standalone crosswalk tests and Harmony finite reproduction passed.
+- Actual CRAN Harmony R 0.3.3 runtime characterization passed.
+- Live EPA/CDC public-template extraction assertions passed.
+
+The subset auditor uses Decimal arithmetic and only compares observations with identical period, group key, and unit. Missing counterparts produce warnings; no missing value is silently treated as zero. The rule JSON preserves the CDC source citation and page reference.
+
+The workflow now preserves a separate distributable artifact named `fieldweave-v0.6.0-wheel`; the artifact from this final run is pending upload after the workflow configuration rename.
+
+
+## FieldWeave v0.6.0: numeric subset constraint validation
+
+Latest full GitHub Actions run: https://github.com/ingijy/reproducibility-portfolio/actions/runs/49774293473
+
+All jobs passed:
+- Package regression suite: 40 passed.
+- Built and installed `fieldweave-0.6.0-py3-none-any.whl`; runtime version assertion passed.
+- Valid CDC PM-9 <= PM-8 example: 0 errors, 0 warnings.
+- Deliberately invalid PM-9 > PM-8 example: 1 error and non-zero CLI exit status.
+- Compare CLI smoke test passed.
+- Live EPA/CDC public-template extraction probe passed.
+- Standalone crosswalk audit and Harmony reproduction passed.
+- Actual CRAN Harmony R 0.3.3 runtime characterization passed.
+
+Wheel SHA-256: `4a1ed4a73d6d11032114bc7cec510c29b73ea10f348c00543e07d70c4abcf199` (17,722 bytes).
+
+The CDC rule is source-cited to PS23-0011 page 9. Observations are compared only for matching period, group key, and unit. Decimal arithmetic is used; missing counterpart observations are warnings and are not treated as zero. The full rules and sample data are in `package/examples/cdc_subset_rules.json`, `cdc_observations_valid.csv`, and `cdc_observations_invalid.csv`.
