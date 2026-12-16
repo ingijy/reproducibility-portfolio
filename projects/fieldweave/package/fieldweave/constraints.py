@@ -191,7 +191,7 @@ def audit_observations_csv(
                 )
             rows.append(row)
 
-    rules_document = json.loads(Path(rules_path).read_text(encoding="utf-8"))
+    rules_document = json.loads(\n        Path(rules_path).read_text(encoding="utf-8"), object_pairs_hook=_unique_json_object\n    )
     if not isinstance(rules_document, dict):
         raise ValueError("Rules file must contain a JSON object.")
     rules = rules_document.get("rules")
