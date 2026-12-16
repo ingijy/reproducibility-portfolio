@@ -48,7 +48,20 @@ pytest -q
 - Lexical scores are not probabilities and do not prove semantic equivalence.
 - Heuristic contradictions are incomplete and can be wrong.
 - Counting-basis checks can distinguish explicitly documented unique-person counts from repeated test/visit events; absent source definitions remain unknown.
-- Use the Python API `review_pairs([(field_a, field_b)])` to audit an already-proposed mapping regardless of lexical similarity. `compare()` remains a lexical candidate-retrieval function.
+- Use the Python API to audit an already-proposed mapping regardless of lexical similarity:
+
+```python
+from fieldweave.core import Field, review_pairs
+
+left = Field("form_a.pdf", "page 2, PM-8", "Number of people served",
+              context="Count UNIQUE people served in the reporting period.")
+right = Field("form_b.pdf", "page 3, PM-12", "Number of people tested",
+               context="Count the person each time they are tested.")
+result = review_pairs([(left, right)])
+print(result[0]["conflicts"])
+```
+
+`compare()` remains a lexical candidate-retrieval function; `review_pairs()` audits pairs proposed by a human or another matching system.
 - EPA's label-first, multi-sheet P2 grant workbook has a dedicated read-only extractor that retains sheet/cell locators.
 - Numerator/denominator, universe, disaggregation, target, and subset invariants are not yet fully modeled as typed fields.
 - Scanned PDFs, nested skip logic, denominators, and complex response scales are not reliably understood.
