@@ -1,6 +1,7 @@
 # Integration tests against the actual CRAN harmonydata 0.3.3 package.
 # These tests characterize observed behavior; they do not assume the behavior is correct.
 suppressPackageStartupMessages(library(harmonydata))
+stopifnot(as.character(packageVersion("harmonydata")) == "0.3.3")
 
 make_similarity <- function(values) {
   lapply(seq_len(nrow(values)), function(i) as.list(values[i, ]))
