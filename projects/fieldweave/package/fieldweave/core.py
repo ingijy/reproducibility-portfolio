@@ -113,7 +113,7 @@ def _field(source: Path, locator: str, label: str, context: str = "", options: s
            assessment_stage: str = "", respondent: str = "", age_group: str = "",
            counting_basis: str = "") -> Field | None:
     label = _clean(label)
-    label = re.sub(r"\\s+Select header for help$", "", label, flags=re.I)
+    label = re.sub(r"\s+Select header for help$", "", label, flags=re.I)
     context = _clean(context)
     options = _clean(options)
     if not label or len(label) < 3 or len(label) > 500:
