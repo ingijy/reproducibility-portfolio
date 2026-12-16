@@ -42,9 +42,11 @@ def audit(rows: list[dict[str, str]], policy: str = "global-one-to-one") -> list
         if not a or not b:
             issues.append({"row": line, "severity": "error", "code": "missing_endpoint", "pair": pair})
             continue
-        if a == b:
+        endpoint_a = (ia, a) if ia else (None, a)
+        endpoint_b = (ib, b) if ib else (None, b)
+        if endpoint_a == endpoint_b:
             issues.append({"row": line, "severity": "error", "code": "self_pair", "pair": pair})
-        key = tuple(sorted((a, b)))
+        key = tuple(sorted((endpoint_a, endpoint_b)))
         if key in seen:
             issues.append({"row": line, "severity": "warning", "code": "duplicate_pair",
                            "pair": pair, "details": f"First seen on row {seen[key]}"})
@@ -52,7 +54,7 @@ def audit(rows: list[dict[str, str]], policy: str = "global-one-to-one") -> list
             seen[key] = line
 
         if policy == "global-one-to-one":
-            endpoint_keys = (("variable", a), ("variable", b))
+            endpoint_keys = (("variable", *endpoint_a), ("variable", *endpoint_b))
         elif policy == "per-instrument-pair":
             if not ia or not ib or ia == ib:
                 issues.append({"row": line, "severity": "error", "code": "invalid_instrument_pair",
