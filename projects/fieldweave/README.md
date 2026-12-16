@@ -13,7 +13,7 @@ Generic questionnaire matching is already served by [Harmony](https://github.com
 The file `audit_crosswalk.py` is standard-library-only and can be run directly:
 
 ```bash
-python audit_crosswalk.py crosswalk.csv --out audit-output
+python audit_crosswalk.py crosswalk.csv --policy global-one-to-one --out audit-output
 ```
 
 Required CSV columns: `question1_id`, `question2_id`. Optional columns: `match_score`, `question1_instrument_id`, `question2_instrument_id`.
