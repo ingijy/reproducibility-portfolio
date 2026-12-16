@@ -21,6 +21,7 @@ class Field:
     assessment_stage: str = ""
     respondent: str = ""
     age_group: str = ""
+    counting_basis: str = ""
 
     @property
     def key(self) -> str:
@@ -69,16 +70,43 @@ def _metadata(label: str, context: str, options: str) -> tuple[str, str]:
     return unit, period
 
 
+def _counting_basis(label: str, context: str, options: str, explicit: str = "") -> str:
+    if explicit.strip():
+        return _norm(explicit)
+    text = f"{label} {context} {options}".lower()
+    unique_patterns = (
+        r"\\bunique\\s+(?:people|persons|individuals|clients|patients)\\b",
+        r"\\bdistinct\\s+(?:people|persons|individuals|clients|patients)\\b",
+        r"\\bcount each (?:person|individual|client|patient) once\\b",
+        r"\\bonce per (?:person|individual|client|patient)\\b",
+        r"\\beach (?:person|individual|client|patient) (?:is )?counted once\\b",
+    )
+    event_patterns = (
+        r"\\bcount (?:the )?(?:person|individual|client|patient) each time\\b",
+        r"\\beach time (?:they|a person|the person) (?:are )?(?:tested|screened|seen|served)\\b",
+        r"\\bmultiple (?:tests|visits|encounters|services)\\b.{0,100}\\bsame (?:person|individual|client|patient)\\b",
+        r"\\bnumber of (?:tests|visits|encounters|sessions)\\b",
+        r"\\bper (?:test|visit|encounter|session)\\b",
+    )
+    if any(re.search(pattern, text) for pattern in unique_patterns):
+        return "unique_people"
+    if any(re.search(pattern, text) for pattern in event_patterns):
+        return "events"
+    return ""
+
+
 def _field(source: Path, locator: str, label: str, context: str = "", options: str = "",
-           assessment_stage: str = "", respondent: str = "", age_group: str = "") -> Field | None:
+           assessment_stage: str = "", respondent: str = "", age_group: str = "",
+           counting_basis: str = "") -> Field | None:
     label = _clean(label)
     context = _clean(context)
     options = _clean(options)
     if not label or len(label) < 3 or len(label) > 500:
         return None
     unit, period = _metadata(label, context, options)
+    basis = _counting_basis(label, context, options, counting_basis)
     return Field(source.name, locator, label, context, unit, period, options,
-                 assessment_stage, respondent, age_group)
+                 assessment_stage, respondent, age_group, basis)
 
 
 def _document_metadata(text: str) -> tuple[str, str, str]:
@@ -111,7 +139,8 @@ def load_fields(path: str | Path) -> list[Field]:
             context = " ".join(low.get(k, "") for k in ("definition", "description", "notes", "instructions"))
             options = low.get("options", low.get("response_options", ""))
             fields.append(_field(path, f"row {i}", label, context, options,
-                                 low.get("assessment_stage", ""), low.get("respondent", ""), low.get("age_group", "")))
+                                 low.get("assessment_stage", ""), low.get("respondent", ""), low.get("age_group", ""),
+                                 low.get("counting_basis", low.get("counting_rule", ""))))
     elif suffix in (".xlsx", ".xlsm"):
         from openpyxl import load_workbook
         wb = load_workbook(path, read_only=True, data_only=True)
@@ -129,7 +158,8 @@ def load_fields(path: str | Path) -> list[Field]:
                 context = " ".join(data.get(k, "") for k in ("definition", "description", "notes", "instructions"))
                 options = data.get("options", data.get("response_options", ""))
                 fields.append(_field(path, f"{ws.title}!row {row_num}", label, context, options,
-                                     data.get("assessment_stage", ""), data.get("respondent", ""), data.get("age_group", "")))
+                                     data.get("assessment_stage", ""), data.get("respondent", ""), data.get("age_group", ""),
+                                     data.get("counting_basis", data.get("counting_rule", ""))))
         wb.close()
     elif suffix == ".pdf":
         import fitz
@@ -275,6 +305,8 @@ def compare(left: Iterable[Field], right: Iterable[Field], threshold: float = 0.
             if a.period and b.period and a.period != b.period:
                 conflicts.append(f"period differs: {a.period} vs {b.period}")
             conflicts.extend(_semantic_conflicts(a, b))
+            if a.counting_basis and b.counting_basis and a.counting_basis != b.counting_basis:
+                conflicts.append(f"counting basis differs: {a.counting_basis} vs {b.counting_basis}")
             for dimension, left_value, right_value in (
                 ("assessment stage", a.assessment_stage, b.assessment_stage),
                 ("respondent", a.respondent, b.respondent),
@@ -296,6 +328,7 @@ def compare(left: Iterable[Field], right: Iterable[Field], threshold: float = 0.
                 "assessment_stage_left": a.assessment_stage, "assessment_stage_right": b.assessment_stage,
                 "respondent_left": a.respondent, "respondent_right": b.respondent,
                 "age_group_left": a.age_group, "age_group_right": b.age_group,
+                "counting_basis_left": a.counting_basis, "counting_basis_right": b.counting_basis,
                 "conflicts": conflicts, "suggestion": decision, "automatic_merge": False,
             })
     return sorted(matches, key=lambda x: (-x["lexical_score"], x["left_key"], x["right_key"]))
