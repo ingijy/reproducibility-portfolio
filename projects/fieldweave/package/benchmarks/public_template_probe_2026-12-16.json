@@ -1,0 +1,81 @@
+{
+  "retrieved_at_utc": "2026-12-16T10:08:33.366369+00:00",
+  "workflow_run": "https://github.com/ingijy/reproducibility-portfolio/actions/runs/49772793619",
+  "package_version": "0.5.0",
+  "package_tests_passed": 30,
+  "wheel": {
+    "filename": "fieldweave-0.5.0-py3-none-any.whl",
+    "sha256": "5832bfb91cc4aeb877a68211c0a2d61c97f715c48a782ea2a08a6baef40683f8",
+    "bytes": 14939,
+    "installed_in_ci": true
+  },
+  "scope": "Downloaded two official public documents only; no filled grant reports or personal data.",
+  "sources": [
+    {
+      "id": "epa-p2-template-1-fy24-25",
+      "publisher": "US Environmental Protection Agency",
+      "url": "https://www.epa.gov/system/files/documents/2024-06/template_1_fy2425-funded_p2grantee_facility-level_reporting_ta_visits.xlsx",
+      "bytes": 733623,
+      "sha256": "94c41d7198f90632ee2c09f813ae44f1485f8cac4ae2c60d96dac1928b67619c",
+      "workbook_sheets": 80,
+      "fieldweave_extracted_fields": 22,
+      "distinct_measure_labels": 14,
+      "validated_measure_terms": [
+        "Number of business facilities",
+        "Water Use",
+        "Hazardous Material Input"
+      ],
+      "false_positive_labels_in_required_noise_checks": [],
+      "sample_locators": [
+        "Aggregate Results!D12",
+        "Aggregate Results!C29",
+        "Aggregate Results!C31",
+        "Facility 1!B26",
+        "Facility 1!F26"
+      ],
+      "notes": "Adapter reads the Aggregate Results sheet and first Facility sheet. Repeated facility tabs are intentionally not all emitted as duplicate field definitions. The 22 extracted entries include aggregate and facility-level instances of shared metric labels."
+    },
+    {
+      "id": "cdc-ps23-0011-performance-measures-guidance",
+      "publisher": "US Centers for Disease Control and Prevention / OMB information collection",
+      "url": "https://www.reginfo.gov/public/do/DownloadDocument?objectID=159669401",
+      "bytes": 509101,
+      "sha256": "f0a033b7ec2238209a1c4c745a8330daa7b0adc2d3ae1b8164bfb4be52841686",
+      "pdf_pages": 12,
+      "fieldweave_extracted_fields": 40,
+      "validated_indicators": {
+        "PM-8": {
+          "locator": "page 9, PM-8",
+          "counting_basis": "unique_people"
+        },
+        "PM-12": {
+          "locator": "page 11, PM-12",
+          "counting_basis": "mixed_context",
+          "components": [
+            {
+              "locator": "page 11, PM-12 symptom/anatomic-site component",
+              "counting_basis": "events"
+            },
+            {
+              "locator": "page 11, PM-12 Table B4b component",
+              "counting_basis": "unique_people"
+            }
+          ]
+        }
+      },
+      "notes": "The parser also emits table-of-contents entries, section headings, and other text candidates. Extraction precision/recall has not yet been independently measured; the live assertions verify the required indicator and component semantics only."
+    }
+  ],
+  "interpretation": [
+    "The EPA workbook is not a conventional header-row table; it uses label-first cells and multiple interlinked worksheets.",
+    "CDC PM-12 cannot safely be assigned a single counting basis at the aggregate indicator level because different components use event counts and unique-person counts.",
+    "Source hashes pin the exact documents used in this probe. Later downloads may differ."
+  ],
+  "validation": {
+    "package_regression_suite": "passed",
+    "epa_live_extraction_assertions": "passed",
+    "cdc_live_indicator_and_component_assertions": "passed",
+    "standalone_audit_and_harmony_reproduction": "passed",
+    "actual_harmony_r_0_3_3_runtime": "passed"
+  }
+}

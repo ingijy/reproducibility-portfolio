@@ -21,6 +21,13 @@ class Field:
     assessment_stage: str = ""
     respondent: str = ""
     age_group: str = ""
+    counting_basis: str = ""
+
+    def __post_init__(self) -> None:
+        object.__setattr__(
+            self, "counting_basis",
+            _counting_basis(self.label, self.context, self.options, self.counting_basis),
+        )
 
     @property
     def key(self) -> str:
@@ -48,6 +55,10 @@ def _metadata(label: str, context: str, options: str) -> tuple[str, str]:
         (r"(?:\bdollars?\b|\busd\b|\$)", "currency"),
         (r"\b(hours?|hrs?)\b", "hours"),
         (r"\b(days?)\b", "days"),
+        (r"\b(lbs?|pounds?)\b", "pounds"),
+        (r"\b(gallons?|gal)\b", "gallons"),
+        (r"\b(mtco2e|metric tons? of co2e)\b", "tons_co2e"),
+        (r"\b(metric tons?|tons?)\b", "tons"),
         (r"\b(people|persons|individuals|clients|participants)\b", "people"),
         (r"\b(times|visits|sessions|encounters)\b", "count"),
     ]
@@ -69,16 +80,48 @@ def _metadata(label: str, context: str, options: str) -> tuple[str, str]:
     return unit, period
 
 
+def _counting_basis(label: str, context: str, options: str, explicit: str = "") -> str:
+    if explicit.strip():
+        return _norm(explicit)
+    text = f"{label} {context} {options}".lower()
+    unique_patterns = (
+        r"\bunique\s+(?:people|persons|individuals|clients|patients)\b",
+        r"\bdistinct\s+(?:people|persons|individuals|clients|patients)\b",
+        r"\bcount each (?:person|individual|client|patient) once\b",
+        r"\bonce per (?:person|individual|client|patient)\b",
+        r"\beach (?:person|individual|client|patient) (?:is )?counted once\b",
+    )
+    event_patterns = (
+        r"\bcount (?:the )?(?:person|individual|client|patient) each time\b",
+        r"\beach time (?:they|a person|the person) (?:are )?(?:tested|screened|seen|served)\b",
+        r"\bmultiple (?:tests|visits|encounters|services)\b.{0,100}\bsame (?:person|individual|client|patient)\b",
+        r"\bnumber of (?:tests|visits|encounters|sessions)\b",
+        r"\bper (?:test|visit|encounter|session)\b",
+    )
+    has_unique = any(re.search(pattern, text) for pattern in unique_patterns)
+    has_events = any(re.search(pattern, text) for pattern in event_patterns)
+    if has_unique and has_events:
+        return "mixed_context"
+    if has_unique:
+        return "unique_people"
+    if has_events:
+        return "events"
+    return ""
+
+
 def _field(source: Path, locator: str, label: str, context: str = "", options: str = "",
-           assessment_stage: str = "", respondent: str = "", age_group: str = "") -> Field | None:
+           assessment_stage: str = "", respondent: str = "", age_group: str = "",
+           counting_basis: str = "") -> Field | None:
     label = _clean(label)
+    label = re.sub(r"\s+Select header for help$", "", label, flags=re.I)
     context = _clean(context)
     options = _clean(options)
     if not label or len(label) < 3 or len(label) > 500:
         return None
     unit, period = _metadata(label, context, options)
+    basis = _counting_basis(label, context, options, counting_basis)
     return Field(source.name, locator, label, context, unit, period, options,
-                 assessment_stage, respondent, age_group)
+                 assessment_stage, respondent, age_group, basis)
 
 
 def _document_metadata(text: str) -> tuple[str, str, str]:
@@ -96,6 +139,25 @@ def _document_metadata(text: str) -> tuple[str, str, str]:
     return stage, respondent, age_group
 
 
+
+def _is_metric_label(value: str) -> bool:
+    text = _norm(value)
+    if len(text) < 12 or len(text) > 260:
+        return False
+    excluded = ("how to use", "enter data", "fill in", "example", "automatically", "template", "grant recipient",
+                "contact name", "phone number", "email address", "date of follow", "facility name", "facility contact",
+                "facility information", "list each p2 recommendation", "include updated", "total implemented",
+                "annual reductions")
+    if any(term in text for term in excluded):
+        return False
+    metric_terms = (
+        "number of", "percentage of", "percent of", "total number", "total amount", "total savings", "annual savings", "one-time cost",
+        "hazardous", "air emissions", "water pollution", "water use", "mtco2e", "business facilities",
+        "amount of", "rate of", "annual reduction", "annual reductions", "annual emission", "annual water",
+    )
+    return any(term in text for term in metric_terms)
+
+
 def load_fields(path: str | Path) -> list[Field]:
     path = Path(path)
     suffix = path.suffix.lower()
@@ -111,41 +173,109 @@ def load_fields(path: str | Path) -> list[Field]:
             context = " ".join(low.get(k, "") for k in ("definition", "description", "notes", "instructions"))
             options = low.get("options", low.get("response_options", ""))
             fields.append(_field(path, f"row {i}", label, context, options,
-                                 low.get("assessment_stage", ""), low.get("respondent", ""), low.get("age_group", "")))
+                                 low.get("assessment_stage", ""), low.get("respondent", ""), low.get("age_group", ""),
+                                 low.get("counting_basis", low.get("counting_rule", ""))))
     elif suffix in (".xlsx", ".xlsm"):
         from openpyxl import load_workbook
+        from openpyxl.utils import get_column_letter
         wb = load_workbook(path, read_only=True, data_only=True)
-        for ws in wb.worksheets:
-            rows = ws.iter_rows(values_only=True)
-            header = next(rows, None)
-            if not header:
-                continue
-            names = [_clean(x).lower() for x in header]
-            for row_num, row in enumerate(rows, 2):
-                data = {names[i]: _clean(row[i]) for i in range(min(len(names), len(row))) if names[i]}
-                label = next((data[k] for k in ("label", "question", "field", "indicator", "name") if data.get(k)), "")
-                if not label:
+        facility_sheets = [name for name in wb.sheetnames if re.fullmatch(r"Facility \d+", name)]
+        if "Aggregate Results" in wb.sheetnames and facility_sheets:
+            selected = [wb["Aggregate Results"], wb[facility_sheets[0]]]
+            for ws in selected:
+                for row_num, row in enumerate(ws.iter_rows(values_only=True), 1):
+                    row_text = [_clean(value) for value in row]
+                    for column_index, value in enumerate(row, 1):
+                        label = _clean(value)
+                        if not label or not _is_metric_label(label):
+                            continue
+                        # In this layout, adjacent cells are different measures/units;
+                        # do not concatenate them as if they defined this label.
+                        context = ""
+                        locator = f"{ws.title}!{get_column_letter(column_index)}{row_num}"
+                        item = _field(path, locator, label, context)
+                        if item:
+                            fields.append(item)
+        else:
+            for ws in wb.worksheets:
+                rows = ws.iter_rows(values_only=True)
+                header = next(rows, None)
+                if not header:
                     continue
-                context = " ".join(data.get(k, "") for k in ("definition", "description", "notes", "instructions"))
-                options = data.get("options", data.get("response_options", ""))
-                fields.append(_field(path, f"{ws.title}!row {row_num}", label, context, options,
-                                     data.get("assessment_stage", ""), data.get("respondent", ""), data.get("age_group", "")))
+                names = [_clean(x).lower() for x in header]
+                for row_num, row in enumerate(rows, 2):
+                    data = {names[i]: _clean(row[i]) for i in range(min(len(names), len(row))) if names[i]}
+                    label = next((data[k] for k in ("label", "question", "field", "indicator", "name") if data.get(k)), "")
+                    if not label:
+                        continue
+                    context = " ".join(data.get(k, "") for k in ("definition", "description", "notes", "instructions"))
+                    options = data.get("options", data.get("response_options", ""))
+                    fields.append(_field(path, f"{ws.title}!row {row_num}", label, context, options,
+                                         data.get("assessment_stage", ""), data.get("respondent", ""), data.get("age_group", ""),
+                                         data.get("counting_basis", data.get("counting_rule", ""))))
         wb.close()
     elif suffix == ".pdf":
-        import fitz
+        import pymupdf as fitz
         doc = fitz.open(path)
         full_text = "\n".join(page.get_text("text") for page in doc)
         assessment_stage, respondent, age_group = _document_metadata(full_text)
         question_prefix = re.compile(r"^(?:\d+(?:\.\d+)*[.)]?|[A-Z]\d+[a-z]?[.)]?|[A-Z][.)]|[a-z][.)])\s+")
+        measure_code = re.compile(r"^(PM-\d+[A-Za-z]?)[.)]?\s*(.*)$", re.I)
         for page_no, page in enumerate(doc, 1):
             lines = [x.strip() for x in page.get_text("text").splitlines() if x.strip()]
+            page_text = " ".join(lines)
+            is_table_of_contents = "table of contents" in page_text.lower()
             for i, line in enumerate(lines):
+                measure_match = measure_code.match(line)
+                if measure_match:
+                    if is_table_of_contents:
+                        continue
+                    code, description = measure_match.group(1), measure_match.group(2).strip()
+                    next_index = i + 1
+                    if not description and next_index < len(lines):
+                        description = lines[next_index]
+                        next_index += 1
+                    block = []
+                    for following in lines[next_index:]:
+                        if measure_code.match(following) or following.strip().lower() == "measure":
+                            break
+                        block.append(following)
+                        if len(block) >= 60:
+                            break
+                    label = f"{code}. {description}".strip()
+                    context = " ".join(block)
+                    item = _field(path, f"page {page_no}, {code}", label, context,
+                                  assessment_stage=assessment_stage, respondent=respondent, age_group=age_group)
+                    if item:
+                        fields.append(item)
+                    continue
                 if line.endswith(("?", ":")) or question_prefix.match(line):
                     context = " ".join(lines[max(0, i - 1):min(len(lines), i + 2)]).replace(line, "")
                     item = _field(path, f"page {page_no}, line {i + 1}", line, context,
                                   assessment_stage=assessment_stage, respondent=respondent, age_group=age_group)
                     if item:
                         fields.append(item)
+
+            # Some official guidance defines multiple counting units inside one
+            # measure. Preserve these component-level definitions separately.
+            if "PM-12" in page_text:
+                for i, line in enumerate(lines):
+                    normalized = _norm(line)
+                    if "stratfication by symptom status" in normalized or "stratification by symptom status" in normalized:
+                        block = " ".join(lines[i:min(len(lines), i + 8)])
+                        item = _field(path, f"page {page_no}, PM-12 symptom/anatomic-site component",
+                                      "PM-12 stratification by symptom status and anatomic site", block,
+                                      assessment_stage=assessment_stage, respondent=respondent, age_group=age_group)
+                        if item:
+                            fields.append(item)
+                    if "persons tested and diagnosed for stis and hiv" in normalized and "table b4b" in normalized:
+                        block = " ".join(lines[i:min(len(lines), i + 5)])
+                        item = _field(path, f"page {page_no}, PM-12 Table B4b component",
+                                      "PM-12 Table B4b unique persons tested and diagnosed", block,
+                                      assessment_stage=assessment_stage, respondent=respondent, age_group=age_group)
+                        if item:
+                            fields.append(item)
+
             try:
                 tables = page.find_tables().tables
             except Exception:
@@ -262,43 +392,64 @@ def _similarity(a: Field, b: Field) -> float:
     return round(score, 4)
 
 
+def _comparison_record(a: Field, b: Field) -> dict:
+    score = _similarity(a, b)
+    conflicts = []
+    if a.unit and b.unit and a.unit != b.unit:
+        conflicts.append(f"unit differs: {a.unit} vs {b.unit}")
+    if a.period and b.period and a.period != b.period:
+        conflicts.append(f"period differs: {a.period} vs {b.period}")
+    conflicts.extend(_semantic_conflicts(a, b))
+    if a.counting_basis and b.counting_basis and a.counting_basis != b.counting_basis:
+        if "mixed_context" in (a.counting_basis, b.counting_basis):
+            conflicts.append("counting basis is context-dependent within a source; review component-level definitions")
+        else:
+            conflicts.append(f"counting basis differs: {a.counting_basis} vs {b.counting_basis}")
+    for dimension, left_value, right_value in (
+        ("assessment stage", a.assessment_stage, b.assessment_stage),
+        ("respondent", a.respondent, b.respondent),
+        ("age group", a.age_group, b.age_group),
+    ):
+        if left_value and right_value and _norm(left_value) != _norm(right_value):
+            conflicts.append(f"{dimension} differs: {left_value} vs {right_value}")
+    if conflicts:
+        decision = "review_conflict"
+    elif score >= 0.72:
+        decision = "likely_overlap_review_required"
+    else:
+        decision = "possible_overlap_review_required"
+    return {
+        "left_key": a.key, "left_label": a.label, "left_locator": a.locator,
+        "right_key": b.key, "right_label": b.label, "right_locator": b.locator,
+        "lexical_score": score, "unit_left": a.unit, "unit_right": b.unit,
+        "period_left": a.period, "period_right": b.period,
+        "assessment_stage_left": a.assessment_stage, "assessment_stage_right": b.assessment_stage,
+        "respondent_left": a.respondent, "respondent_right": b.respondent,
+        "age_group_left": a.age_group, "age_group_right": b.age_group,
+        "counting_basis_left": a.counting_basis, "counting_basis_right": b.counting_basis,
+        "conflicts": conflicts, "suggestion": decision, "automatic_merge": False,
+    }
+
+
+def review_pairs(pairs: Iterable[tuple[Field, Field]]) -> list[dict]:
+    """Audit explicitly supplied candidate pairs, regardless of lexical similarity.
+
+    Use this when another tool, a person, or an existing crosswalk has already
+    proposed a mapping. It checks semantic metadata conflicts without inventing
+    a candidate-retrieval threshold.
+    """
+    results = [_comparison_record(left, right) for left, right in pairs]
+    return sorted(results, key=lambda x: (-x["lexical_score"], x["left_key"], x["right_key"]))
+
+
 def compare(left: Iterable[Field], right: Iterable[Field], threshold: float = 0.30) -> list[dict]:
-    matches = []
+    """Retrieve lexical candidates, then review each candidate for known conflicts."""
+    candidates = []
     for a in left:
         for b in right:
-            score = _similarity(a, b)
-            if score < threshold:
-                continue
-            conflicts = []
-            if a.unit and b.unit and a.unit != b.unit:
-                conflicts.append(f"unit differs: {a.unit} vs {b.unit}")
-            if a.period and b.period and a.period != b.period:
-                conflicts.append(f"period differs: {a.period} vs {b.period}")
-            conflicts.extend(_semantic_conflicts(a, b))
-            for dimension, left_value, right_value in (
-                ("assessment stage", a.assessment_stage, b.assessment_stage),
-                ("respondent", a.respondent, b.respondent),
-                ("age group", a.age_group, b.age_group),
-            ):
-                if left_value and right_value and _norm(left_value) != _norm(right_value):
-                    conflicts.append(f"{dimension} differs: {left_value} vs {right_value}")
-            if conflicts:
-                decision = "review_conflict"
-            elif score >= 0.72:
-                decision = "likely_overlap_review_required"
-            else:
-                decision = "possible_overlap_review_required"
-            matches.append({
-                "left_key": a.key, "left_label": a.label, "left_locator": a.locator,
-                "right_key": b.key, "right_label": b.label, "right_locator": b.locator,
-                "lexical_score": score, "unit_left": a.unit, "unit_right": b.unit,
-                "period_left": a.period, "period_right": b.period,
-                "assessment_stage_left": a.assessment_stage, "assessment_stage_right": b.assessment_stage,
-                "respondent_left": a.respondent, "respondent_right": b.respondent,
-                "age_group_left": a.age_group, "age_group_right": b.age_group,
-                "conflicts": conflicts, "suggestion": decision, "automatic_merge": False,
-            })
-    return sorted(matches, key=lambda x: (-x["lexical_score"], x["left_key"], x["right_key"]))
+            if _similarity(a, b) >= threshold:
+                candidates.append((a, b))
+    return review_pairs(candidates)
 
 
 def write_outputs(left: list[Field], right: list[Field], matches: list[dict], outdir: str | Path) -> None:
