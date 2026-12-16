@@ -187,9 +187,9 @@ def test_counting_basis_can_be_explicit_in_csv(tmp_path):
     from fieldweave.core import load_fields
     source = tmp_path / "metrics.csv"
     source.write_text(
-        "label,definition,counting_basis\\n"
-        "People served,Unique people who received a service,unique_people\\n"
-        "Tests conducted,Count each test event,events\\n",
+        "label,definition,counting_basis\n"
+        "People served,Unique people who received a service,unique_people\n"
+        "Tests conducted,Count each test event,events\n",
         encoding="utf-8",
     )
     fields = load_fields(source)
