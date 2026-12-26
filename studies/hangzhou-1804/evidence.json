@@ -1,0 +1,181 @@
+{
+  "title": "杭城重濬水利捐款与记文校读",
+  "version": "1.0",
+  "reviewed": "2026-12-26",
+  "author": "Anatole Zhou",
+  "assistance": "AI 辅助检索、识读与编程。未经独立人工审定。",
+  "sources": {
+    "official": "https://kmbl.hzwbzx.cn/stele/view?id=50",
+    "image": "https://kmbl.hzwbzx.cn/upfile/2022/10/28/big1666937613R5ZE.png",
+    "sibu": "https://upload.wikimedia.org/wikipedia/commons/c/cb/Sibu_Congkan1867-%E9%98%AE%E5%85%83-%E6%8F%85%E7%B6%93%E5%AE%A4%E9%9B%86-20-11.djvu",
+    "info": "https://commons.wikimedia.org/wiki/File:Sibu_Congkan1867-阮元-揅經室集-20-11.djvu",
+    "p4": "https://zh.wikisource.org/wiki/Page:Sibu_Congkan1867-阮元-揅經室集-20-11.djvu/4",
+    "p5": "https://zh.wikisource.org/wiki/Page:Sibu_Congkan1867-阮元-揅經室集-20-11.djvu/5",
+    "p6": "https://zh.wikisource.org/wiki/Page:Sibu_Congkan1867-阮元-揅經室集-20-11.djvu/6",
+    "p7": "https://zh.wikisource.org/wiki/Page:Sibu_Congkan1867-阮元-揅經室集-20-11.djvu/7",
+    "p8": "https://zh.wikisource.org/wiki/Page:Sibu_Congkan1867-阮元-揅經室集-20-11.djvu/8",
+    "p9": "https://zh.wikisource.org/wiki/Page:Sibu_Congkan1867-阮元-揅經室集-20-11.djvu/9",
+    "zh": "https://zh.wikisource.org/zh/%E6%8F%85%E7%B6%93%E5%AE%A4%E9%9B%86_(%E5%9B%9B%E9%83%A8%E5%8F%A2%E5%88%8A%E6%9C%AC)/%E4%B8%89%E9%9B%86%E5%8D%B7%E7%AC%AC%E5%9B%9B",
+    "hant": "https://zh.wikisource.org/zh-hant/%E6%8F%85%E7%B6%93%E5%AE%A4%E9%9B%86_(%E5%9B%9B%E9%83%A8%E5%8F%A2%E5%88%8A%E6%9C%AC)/%E4%B8%89%E9%9B%86%E5%8D%B7%E7%AC%AC%E5%9B%9B",
+    "hans": "https://zh.wikisource.org/zh-hans/%E6%8F%85%E7%B6%93%E5%AE%A4%E9%9B%86_(%E5%9B%9B%E9%83%A8%E5%8F%A2%E5%88%8A%E6%9C%AC)/%E4%B8%89%E9%9B%86%E5%8D%B7%E7%AC%AC%E5%9B%9B",
+    "wulInfo": "https://commons.wikimedia.org/wiki/File:WUL-he16_00366_%E6%8F%85%E7%B6%93%E5%AE%A4%E9%9B%86_11.pdf",
+    "wul": "https://upload.wikimedia.org/wikipedia/commons/0/0e/WUL-he16_00366_%E6%8F%85%E7%B6%93%E5%AE%A4%E9%9B%86_11.pdf",
+    "ncl": "https://taiwanebook.ncl.edu.tw/zh-tw/book/NCL-000007923/reader",
+    "nclInfo": "https://ci.nii.ac.jp/ncid/BA85232642",
+    "credit": "https://www.qinghistory.cn/c/434/434914.shtml",
+    "stones": "https://m.dushu.com/guoxue/108398/1169615.html"
+  },
+  "files": [
+    {
+      "key": "image",
+      "label": "杭州孔庙碑林 · 浙江省城水利全图 · 碑阴",
+      "size": 1741468,
+      "sha256": "87522cd93dd1240ce702841c004c9e41c7a86274a3953851fabb409423c5f6ec",
+      "pixels": [
+        2490,
+        1301
+      ]
+    },
+    {
+      "key": "sibu",
+      "label": "四部叢刊影本 · 第十一册",
+      "size": 17075443,
+      "sha256": "ed769a4425cfe60c61276e1d5f4938436e7f124427e2e10ebaee89fc11312a17",
+      "pages": 124
+    },
+    {
+      "key": "wul",
+      "label": "早稻田大学藏文選樓本 · 第十一册",
+      "size": 47680210,
+      "sha256": "9e575f46dec00b61538427c3bc2b774567930a7a1e84d6bb6a7c5cbed1526962",
+      "pages": 65
+    },
+    {
+      "key": "ncl",
+      "label": "商务印书馆 1937 年本 · 第三册，指纹为所核数字副本，馆方入口仅供在线阅读",
+      "size": 43279709,
+      "sha256": "a5ad8494b8c7a84904dff5587a1cf9bd63471f22ea02cd2c4cf81c37fa889bbc",
+      "pages": 262
+    }
+  ],
+  "works": {
+    "work_year": 1804,
+    "record_year": 1805,
+    "reported_taels": {
+      "operator": ">",
+      "value": 4800
+    },
+    "actual_wen_per_tael": null,
+    "metric_volume": null,
+    "sections": [
+      {
+        "phase": "A",
+        "reading": "四千七百九十四方",
+        "fang": 4794
+      },
+      {
+        "phase": "B",
+        "reading": "四千六百五十一方",
+        "fang": 4651
+      }
+    ]
+  },
+  "web": {
+    "chapter_id": 2661332,
+    "views": [
+      {
+        "variant": "zh",
+        "bridge": "杜于橋",
+        "contributors": "宫士商"
+      },
+      {
+        "variant": "zh-hans",
+        "bridge": "杜于桥",
+        "contributors": "宫士商"
+      },
+      {
+        "variant": "zh-hant",
+        "bridge": "杜於橋",
+        "contributors": "宮士商"
+      }
+    ],
+    "page_versions": {
+      "6": 1059091,
+      "7": 1059092,
+      "8": 1059093,
+      "9": 1059094
+    }
+  },
+  "readings": [
+    {
+      "item": "第二条入城水路",
+      "sibu_page": 5,
+      "sibu": "湧金旱門",
+      "wul_page": 4,
+      "wul": "湧金旱門",
+      "ncl_page": 618,
+      "ncl": "湧金旱門",
+      "anchor": "四部本右起第八栏，门字后断句另议。"
+    },
+    {
+      "item": "桥名",
+      "sibu_page": 6,
+      "sibu": "杜〔于形〕橋",
+      "wul_page": 4,
+      "wul": "杜子橋",
+      "ncl_page": 618,
+      "ncl": "杜子橋",
+      "anchor": "最右栏下段。上横与下部未见相连，暂留缺笔可能，勿据繁体显示改字。"
+    },
+    {
+      "item": "出资者",
+      "sibu_page": 7,
+      "sibu": "官士商",
+      "wul_page": 5,
+      "wul": "官士商",
+      "ncl_page": 619,
+      "ncl": "官士商",
+      "anchor": "最左栏首字。比较第 9 页右起第六栏之首，与第 6 页右起第五栏之首。"
+    },
+    {
+      "item": "记文所列银数",
+      "sibu_page": 7,
+      "sibu": "四千八百餘兩",
+      "wul_page": 5,
+      "wul": "四千八百餘兩",
+      "ncl_page": 619,
+      "ncl": "四千八百餘兩",
+      "anchor": "最左栏中段。记文只给约数。"
+    },
+    {
+      "item": "第一段掘土",
+      "sibu_page": 8,
+      "sibu": "四千七百九十四方",
+      "wul_page": 5,
+      "wul": "四千七百九十四方",
+      "ncl_page": 619,
+      "ncl": "四千七百九十四方",
+      "anchor": "右起第一栏末字接第二栏。"
+    },
+    {
+      "item": "第二段掘土",
+      "sibu_page": 8,
+      "sibu": "四千六百五十一方",
+      "wul_page": 5,
+      "wul": "四千六百五十一方",
+      "ncl_page": 619,
+      "ncl": "四千六百五十一方",
+      "anchor": "右起第四栏。六字可见，排除旧识别值 4,551。"
+    },
+    {
+      "item": "水貌",
+      "sibu_page": 8,
+      "sibu": "清清泠泠",
+      "wul_page": 5,
+      "wul": "清清泠泠",
+      "ncl_page": 619,
+      "ncl": "清清泠泠",
+      "anchor": "右起第五栏上部。此表将淸归作清。"
+    }
+  ]
+}

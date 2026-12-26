@@ -12,6 +12,7 @@ Implementation, analysis, and documentation use substantial AI assistance. AI-ex
 
 ## Start here
 
+- [Hangzhou waterworks, 1804](studies/hangzhou-1804/README.md) — a Chinese reading guide, 13-column donation ledger and offline checks for silver, cash and printed variants.
 - [Python property-based testing study](studies/python-pbt/README.md): exact inputs, commands, and a bounded public-data reanalysis.
 - [Reviewer-style report](studies/python-pbt/REPORT.md): claim, method, results, interpretation, and limitations.
 - [Evidence register](EVIDENCE.md): upstream decisions and recorded validation.
